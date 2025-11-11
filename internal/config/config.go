@@ -16,7 +16,7 @@ var DB *sql.DB
 func ConnectDB() {
     err := godotenv.Load()
     if err != nil {
-        fmt.Println("⚠️  Tidak menemukan file .env, gunakan default environment.")
+        fmt.Println("Tidak menemukan file .env, gunakan default environment.")
     }
 
     dbType := os.Getenv("DB_TYPE")
@@ -41,16 +41,16 @@ func ConnectDB() {
         DB, err = sql.Open("postgres", dsn)
 
     default:
-        panic("❌ DB_TYPE tidak dikenal. Gunakan mysql/sqlite/postgres")
+        panic("DB_TYPE tidak dikenal. Gunakan mysql/sqlite/postgres")
     }
 
     if err != nil {
-        panic("❌ Gagal konek ke DB: " + err.Error())
+        panic("Gagal konek ke DB: " + err.Error())
     }
 
     if err := DB.Ping(); err != nil {
-        panic("❌ Tidak dapat menghubungkan ke DB: " + err.Error())
+        panic("Tidak dapat menghubungkan ke DB: " + err.Error())
     }
 
-    fmt.Println("✅ Koneksi ke database", dbType, "berhasil!")
+    fmt.Println("Koneksi ke database", dbType, "berhasil!")
 }

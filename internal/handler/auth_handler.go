@@ -19,7 +19,7 @@ func NewAuthHandler(us *service.UserService, js *jwt.JWTService) *AuthHandler {
     return &AuthHandler{userService: us, jwtService: js}
 }
 
-// Struktur request untuk login & register
+// request untuk login & register
 type LoginRequest struct {
     Email    string `json:"email"`
     Password string `json:"password"`
