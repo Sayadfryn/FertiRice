@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FertiRice - Sistem Rekomendasi Pemupukan Padi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo h1 {
+            color: #667eea;
+            font-size: 28px;
+        }
+
+        .logo-icon {
+            font-size: 32px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-danger {
+            background: #e53e3e;
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        /* Auth Forms */
+        .auth-container {
+            max-width: 400px;
+            margin: 50px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .auth-container h2 {
+            color: #5568d3;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+
+        .auth-switch a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 25px;
+            border-radius: 10px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Mode Switch */
+        .mode-switch {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .mode-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            margin: 0 5px;
+        }
+
+        .mode-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Simple Mode Styles */
+        .option-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .option-card {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .option-card.selected {
+            border-color: #667eea;
+            background: #eef2ff;
+        }
+
+        .option-card input[type="radio"] {
+            display: none;
+        }
+
+        .option-title {
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .option-desc {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .slider-group {
+            margin-bottom: 25px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .slider-value {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #e5e7eb;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+
+        /* Forms */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        /* Helper Text */
+        .helper-text {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 5px;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .info-box-title {
+            font-weight: 600;
+            color: #1e40af;
+            margin-bottom: 5px;
+        }
+
+        .info-box-text {
+            font-size: 14px;
+            color: #1e3a8a;
+        }
+
+        /* Results */
+        .result-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .fertilizer-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .fertilizer-item h4 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .fertilizer-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .schedule-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 3px solid #667eea;
+        }
+
+        /* History */
+        .history-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .history-item:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .history-item h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .history-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Alert */
+        .alert {
+            padding: 15px 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+            animation: slideDown 0.3s;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Soil Analysis */
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .analysis-item {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .analysis-item .label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .analysis-item .value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .analysis-item .status {
+            font-size: 12px;
+            margin-top: 5px;
+            padding: 3px 8px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        .status-low { background: #fed7d7; color: #c53030; }
+        .status-medium { background: #feebc8; color: #c05621; }
+        .status-high { background: #c6f6d5; color: #22543d; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .tabs {
+                overflow-x: auto;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Alert -->
+        <div id="alert" class="alert"></div>
+
+        <!-- Auth Container (Login/Register) -->
+        <div id="authContainer" class="auth-container">
+            <div class="logo" style="justify-content: center; margin-bottom: 20px;">
+                <span class="logo-icon"></span>
+                <h1>FertiRice</h1>
+            </div>
+            
+            <!-- Login Form -->
+            <div id="loginForm">
+                <h2>Masuk ke Akun</h2>
+                <form id="loginFormElement">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" required placeholder="nama@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" required placeholder="Masukkan password">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Masuk</button>
+                </form>
+                <div class="auth-switch">
+                    Belum punya akun? <a href="#" onclick="showRegister()">Daftar di sini</a>
+                </div>
+            </div>
+
+            <!-- Register Form -->
+            <div id="registerForm" class="hidden">
+                <h2>Buat Akun Baru</h2>
+                <form id="registerFormElement">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="registerUsername" required placeholder="Username">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="registerEmail" required placeholder="nama@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="registerPassword" required placeholder="Min. 6 karakter">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Daftar</button>
+                </form>
+                <div class="auth-switch">
+                    Sudah punya akun? <a href="#" onclick="showLogin()">Masuk di sini</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main App (Hidden until logged in) -->
+        <div id="mainApp" class="hidden">
+            <!-- Header -->
+            <header>
+                <div class="logo">
+                    <span class="logo-icon"></span>
+                    <h1>FertiRice</h1>
+                </div>
+                <div class="user-info">
+                    <span id="welcomeText">Welcome, User!</span>
+                    <button class="btn btn-secondary" onclick="logout()">Logout</button>
+                </div>
+            </header>
+ 
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Tabs -->
+                <div class="tabs">
+                    <button class="tab active" onclick="showTab('recommendation')">Buat Rekomendasi</button>
+                    <button class="tab" onclick="showTab('analysis')">Analisis Tanah</button>
+                    <button class="tab" onclick="showTab('cost')">Estimasi Biaya</button>
+                    <button class="tab" onclick="showTab('history')">Riwayat</button>
+                </div>
+
+                <!-- Tab: Create Recommendation -->
+                <div id="recommendationTab" class="tab-content active">
+                    <h2>Buat Rekomendasi Pemupukan</h2>
+                    
+                    <!-- Mode Switch -->
+                    <div class="mode-switch">
+                        <p style="margin-bottom: 10px; color: #666;">Pilih mode input:</p>
+                        <button class="mode-btn active" onclick="switchMode('simple')" id="simpleModeBtn">
+                            Mode Sederhana
+                        </button>
+                        <button class="mode-btn" onclick="switchMode('advanced')" id="advancedModeBtn">
+                            Mode Lengkap
+                        </button>
+                    </div>
+
+                    <!-- Simple Mode -->
+                    <div id="simpleMode">
+                        <div class="info-box">
+                            <div class="info-box-title">Mode Sederhana</div>
+                            <div class="info-box-text">
+                                Pilih varietas padi, luas lahan, dan kondisi tanah secara umum. Cocok untuk mendapatkan rekomendasi cepat!
+                            </div>
+                        </div>
+
+                        <form id="simpleRecommendationForm">
+                            <h3 style="color: #667eea; margin: 20px 0 15px 0;">Jenis Padi</h3>
+                            <div class="option-cards">
+                                <label class="option-card">
+                                    <input type="radio" name="simple_variety" value="IR64" required>
+                                    <div class="option-title">Padi IR64</div>
+                                    <div class="option-desc">Umur panen: 120 hari<br>Cocok untuk sawah biasa</div>
+                                </label>
+                                <label class="option-card">
+                                    <input type="radio" name="simple_variety" value="Ciherang" required>
+                                    <div class="option-title">Padi Ciherang</div>
+                                    <div class="option-desc">Umur panen: 125 hari<br>Tahan wereng, hasil tinggi</div>
+                                </label>
+                                <label class="option-card">
+                                    <input type="radio" name="simple_variety" value="Inpari" required>
+                                    <div class="option-title">Padi Inpari</div>
+                                    <div class="option-desc">Umur panen: 115 hari<br>Cepat panen, hemat air</div>
+                                </label>
+                            </div>
+
+                            <h3 class="section-title">
+                                <i data-lucide="land-plot" width="20" height="20"></i>
+                                Luas Lahan
+                            </h3>
+                            <div class="form-group">
+                                <label>Berapa luas sawah Anda? (hektar)</label>
+                                <input type="number" id="simpleLandArea" step="0.1" min="0.1" max="10" value="0.5" required placeholder="0.5">
+                                <p class="helper-text">
+                                    <i data-lucide="info" width="14" height="14"></i>
+                                    1 hektar = 10.000 m² (100m × 100m)
+                                </p>
+                            </div>
+
+                            <h3 style="color: #667eea; margin: 20px 0 15px 0;">Kondisi Tanah</h3>
+                            
+                            <div class="form-group">
+                                <label>Keasaman Tanah (pH)</label>
+                                <select id="simplePH" required>
+                                    <option value="">-- Pilih Kondisi --</option>
+                                    <option value="5.5">Sangat Asam (tanah merah/gambut)</option>
+                                    <option value="6.0">Agak Asam (biasa)</option>
+                                    <option value="6.5">Normal (bagus untuk padi) </option>
+                                    <option value="7.0">Netral (sangat bagus)</option>
+                                    <option value="7.5">Agak Basa (tanah kapur)</option>
+                                </select>
+                                <p class="helper-text">Kalau tidak tahu, pilih "Normal"</p>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Kesuburan Tanah</label>
+                                <select id="simpleFertility" required>
+                                    <option value="">-- Pilih Kondisi --</option>
+                                    <option value="low">Kurang Subur (tanah kering, keras)</option>
+                                    <option value="medium">Sedang (tanah biasa) </option>
+                                    <option value="high">Subur (tanah gembur, hitam)</option>
+                                </select>
+                                <p class="helper-text">Lihat warna tanah: hitam = subur, merah/kuning = kurang subur</p>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Kondisi Air</label>
+                                <select id="simpleWater" required>
+                                    <option value="">-- Pilih Kondisi --</option>
+                                    <option value="dry">Kering (jarang diairi)</option>
+                                    <option value="normal">Normal (pengairan cukup) </option>
+                                    <option value="wet">Basah (selalu tergenang)</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px; margin-top: 20px;">
+                                 Dapatkan Rekomendasi
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Advanced Mode -->
+                    <div id="advancedMode" class="hidden">
+                        <div class="info-box">
+                            <div class="info-box-title">🔧 Mode Lengkap</div>
+                            <div class="info-box-text">
+                                Input data tanah secara detail untuk rekomendasi yang lebih akurat. Cocok jika sudah melakukan uji laboratorium.
+                            </div>
+                        </div>
+
+                        <form id="recommendationForm">
+                            <h3 style="margin: 20px 0 15px 0; color: #667eea;">Data Tanah</h3>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>pH Tanah</label>
+                                    <input type="number" step="0.1" id="soil_ph" required placeholder="6.0 - 7.5">
+                                </div>
+                                <div class="form-group">
+                                    <label>Nitrogen (% N)</label>
+                                    <input type="number" step="0.01" id="soil_nitrogen" required placeholder="0.10 - 0.50">
+                                </div>
+                                <div class="form-group">
+                                    <label>Fosfor (ppm P)</label>
+                                    <input type="number" step="0.1" id="soil_phosphorus" required placeholder="5 - 30">
+                                </div>
+                                <div class="form-group">
+                                    <label>Kalium (me/100g)</label>
+                                    <input type="number" step="0.01" id="soil_potassium" required placeholder="0.20 - 0.60">
+                                </div>
+                                <div class="form-group">
+                                    <label>C-Organik (%)</label>
+                                    <input type="number" step="0.1" id="soil_c_organik" required placeholder="1.0 - 5.0">
+                                </div>
+                                <div class="form-group">
+                                    <label>Suhu (°C)</label>
+                                    <input type="number" step="0.1" id="soil_temperature" required placeholder="25 - 30">
+                                </div>
+                                <div class="form-group">
+                                    <label>Kelembaban (%)</label>
+                                    <input type="number" step="0.1" id="soil_humidity" required placeholder="60 - 90">
+                                </div>
+                            </div>
+
+                            <h3 style="margin: 20px 0 15px 0; color: #667eea;">Info Lahan</h3>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Varietas Padi</label>
+                                    <select id="variety_name" required>
+                                        <option value="">Pilih Varietas</option>
+                                        <option value="IR64">IR64 (120 hari)</option>
+                                        <option value="Ciherang">Ciherang (125 hari)</option>
+                                        <option value="Inpari">Inpari (115 hari)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Luas Lahan (hektar)</label>
+                                    <input type="number" step="0.1" id="land_area" required placeholder="0.5 - 10">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="margin-top: 20px;">
+                                Buat Rekomendasi
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Recommendation Result -->
+                    <div id="recommendationResult" class="hidden">
+                        <div class="result-card">
+                            <h3>Hasil Rekomendasi</h3>
+                            <div style="margin: 15px 0;">
+                                <strong>ID Rekomendasi:</strong> <span id="rec_id"></span><br>
+                                <strong>Varietas:</strong> <span id="rec_variety"></span><br>
+                                <strong>Luas Lahan:</strong> <span id="rec_land_area"></span> ha<br>
+                                <strong>Total Biaya:</strong> <span id="rec_total_cost"></span>
+                            </div>
+
+                            <h4 style="margin: 20px 0 10px 0;">Analisis Tanah</h4>
+                            <p id="rec_soil_analysis"></p>
+
+                            <h4 style="margin: 20px 0 10px 0;">Dosis Pupuk yang Direkomendasikan</h4>
+                            <div id="rec_fertilizers"></div>
+
+                            <h4 style="margin: 20px 0 10px 0;">Jadwal Aplikasi</h4>
+                            <div id="rec_schedule"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Soil Analysis -->
+                <div id="analysisTab" class="tab-content">
+                    <h2>Analisis Kondisi Tanah</h2>
+                    <form id="analysisForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>pH Tanah</label>
+                                <input type="number" step="0.1" id="analysis_ph" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Nitrogen (% N)</label>
+                                <input type="number" step="0.01" id="analysis_nitrogen" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Fosfor (ppm P)</label>
+                                <input type="number" step="0.1" id="analysis_phosphorus" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Kalium (me/100g)</label>
+                                <input type="number" step="0.01" id="analysis_potassium" required>
+                            </div>
+                            <div class="form-group">
+                                <label>C-Organik (%)</label>
+                                <input type="number" step="0.1" id="analysis_c_organik" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Suhu (°C)</label>
+                                <input type="number" step="0.1" id="analysis_temperature" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Kelembaban (%)</label>
+                                <input type="number" step="0.1" id="analysis_humidity" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="margin-top: 20px;">
+                            Analisis Tanah
+                        </button>
+                    </form>
+
+                    <div id="analysisResult" class="hidden">
+                        <div class="result-card">
+                            <h3>Hasil Analisis Tanah</h3>
+                            <div class="analysis-grid" id="analysisData"></div>
+                            <h4 style="margin: 20px 0 10px 0;">Rekomendasi</h4>
+                            <div id="analysisRecommendations"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Cost Estimation -->
+                <div id="costTab" class="tab-content">
+                    <h2>Estimasi Biaya Pemupukan</h2>
+                    <form id="costForm">
+                        <h3 style="margin: 20px 0 15px 0; color: #667eea;">Data Tanah</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>pH Tanah</label>
+                                <input type="number" step="0.1" id="cost_ph" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Nitrogen (% N)</label>
+                                <input type="number" step="0.01" id="cost_nitrogen" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Fosfor (ppm P)</label>
+                                <input type="number" step="0.1" id="cost_phosphorus" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Kalium (me/100g)</label>
+                                <input type="number" step="0.01" id="cost_potassium" required>
+                            </div>
+                            <div class="form-group">
+                                <label>C-Organik (%)</label>
+                                <input type="number" step="0.1" id="cost_c_organik" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Suhu (°C)</label>
+                                <input type="number" step="0.1" id="cost_temperature" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Kelembaban (%)</label>
+                                <input type="number" step="0.1" id="cost_humidity" required>
+                            </div>
+                        </div>
+
+                        <h3 style="margin: 20px 0 15px 0; color: #667eea;">Info Lahan</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Varietas Padi</label>
+                                <select id="cost_variety_name" required>
+                                    <option value="">Pilih Varietas</option>
+                                    <option value="IR64">IR64</option>
+                                    <option value="Ciherang">Ciherang</option>
+                                    <option value="Inpari">Inpari</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Luas Lahan (hektar)</label>
+                                <input type="number" step="0.1" id="cost_land_area" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="margin-top: 20px;">
+                            Hitung Estimasi
+                        </button>
+                    </form>
+
+                    <div id="costResult" class="hidden">
+                        <div class="result-card">
+                            <h3>Estimasi Biaya</h3>
+                            <div style="background: white; padding: 20px; border-radius: 5px; margin: 15px 0;">
+                                <div style="font-size: 14px; color: #666; margin-bottom: 5px;">Total Biaya</div>
+                                <div style="font-size: 36px; font-weight: bold; color: #667eea;" id="cost_total"></div>
+                                <div style="font-size: 14px; color: #666; margin-top: 10px;">
+                                    Biaya per Hektar: <strong id="cost_per_ha"></strong>
+                                </div>
+                            </div>
+                            <h4 style="margin: 20px 0 10px 0;">Rincian Pupuk</h4>
+                            <div id="cost_fertilizers"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: History -->
+                <div id="historyTab" class="tab-content">
+                    <h2>Riwayat Rekomendasi</h2>
+                    <div id="historyList" class="history-list">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <p>Memuat riwayat...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const API_BASE_URL = 'http://localhost:8080/api';
+        let authToken = localStorage.getItem('authToken') || '';
+        let currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            if (authToken) {
+                showMainApp();
+            }
+
+            // Form listeners
+            document.getElementById('loginFormElement').addEventListener('submit', handleLogin);
+            document.getElementById('registerFormElement').addEventListener('submit', handleRegister);
+            document.getElementById('simpleRecommendationForm').addEventListener('submit', handleSimpleRecommendation);
+            document.getElementById('recommendationForm').addEventListener('submit', handleRecommendation);
+            document.getElementById('analysisForm').addEventListener('submit', handleAnalysis);
+            document.getElementById('costForm').addEventListener('submit', handleCostEstimation);
+
+            // Option cards selection
+            document.querySelectorAll('.option-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const parent = this.closest('form');
+                    parent.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+                    this.classList.add('selected');
+                    this.querySelector('input').checked = true;
+                });
+            });
+        });
+
+        // Auth Functions
+        function showLogin() {
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+        }
+
+        function showRegister() {
+            document.getElementById('registerForm').classList.remove('hidden');
+            document.getElementById('loginForm').classList.add('hidden');
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    authToken = data.data.token;
+                    currentUser = data.data.user;
+                    localStorage.setItem('authToken', authToken);
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    showAlert('Login berhasil!', 'success');
+                    showMainApp();
+                } else {
+                    showAlert(data.error || 'Login gagal', 'error');
+                }
+            } catch (error) {
+                showAlert('Terjadi kesalahan: ' + error.message, 'error');
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const username = document.getElementById('registerUsername').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ username, email, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('Registrasi berhasil! Silakan login.', 'success');
+                    showLogin();
+                    document.getElementById('registerFormElement').reset();
+                } else {
+                    showAlert(data.error || 'Registrasi gagal', 'error');
+                }
+            } catch (error) {
+                showAlert('Terjadi kesalahan: ' + error.message, 'error');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('currentUser');
+            authToken = '';
+            currentUser = {};
+            document.getElementById('authContainer').classList.remove('hidden');
+            document.getElementById('mainApp').classList.add('hidden');
+            showAlert('Logout berhasil', 'success');
+        }
+
+        function showMainApp() {
+            document.getElementById('authContainer').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            document.getElementById('welcomeText').textContent = `Halo, ${currentUser.username}!`;
+            loadDashboardStats();
+        }
+
+        // Dashboard
+        async function loadDashboardStats() {
+            document.getElementById('totalRecommendations').textContent = '0';
+            document.getElementById('totalLandArea').textContent = '0 ha';
+            document.getElementById('totalCost').textContent = 'Rp 0';
+        }
+
+        // Mode Switch
+        function switchMode(mode) {
+            const simpleBtn = document.getElementById('simpleModeBtn');
+            const advancedBtn = document.getElementById('advancedModeBtn');
+            const simpleMode = document.getElementById('simpleMode');
+            const advancedMode = document.getElementById('advancedMode');
+
+            if (mode === 'simple') {
+                simpleBtn.classList.add('active');
+                advancedBtn.classList.remove('active');
+                simpleMode.classList.remove('hidden');
+                advancedMode.classList.add('hidden');
+            } else {
+                simpleBtn.classList.remove('active');
+                advancedBtn.classList.add('active');
+                simpleMode.classList.add('hidden');
+                advancedMode.classList.remove('hidden');
+            }
+        }
+
+        function updateSimpleLandArea(value) {
+            document.getElementById('simpleLandAreaValue').textContent = value;
+        }
+
+        // Convert simple inputs to technical values
+        function convertToTechnical(ph, fertility, water) {
+            let nitrogen, phosphorus, potassium, c_organik, humidity;
+
+            if (fertility === 'low') {
+                nitrogen = 0.12;
+                phosphorus = 8;
+                potassium = 0.25;
+                c_organik = 1.5;
+            } else if (fertility === 'medium') {
+                nitrogen = 0.20;
+                phosphorus = 15;
+                potassium = 0.35;
+                c_organik = 2.5;
+            } else {
+                nitrogen = 0.30;
+                phosphorus = 22;
+                potassium = 0.50;
+                c_organik = 3.5;
+            }
+
+            if (water === 'dry') {
+                humidity = 65;
+            } else if (water === 'normal') {
+                humidity = 75;
+            } else {
+                humidity = 85;
+            }
+
+            return {
+                ph: ph,
+                nitrogen: nitrogen,
+                phosphorus: phosphorus,
+                potassium: potassium,
+                c_organik: c_organik,
+                temperature: 28,
+                humidity: humidity
+            };
+        }
+
+        // Simple Recommendation
+        async function handleSimpleRecommendation(e) {
+            e.preventDefault();
+
+            const variety = document.querySelector('input[name="simple_variety"]:checked').value;
+            const landArea = parseFloat(document.getElementById('simpleLandArea').value);
+            const ph = parseFloat(document.getElementById('simplePH').value);
+            const fertility = document.getElementById('simpleFertility').value;
+            const water = document.getElementById('simpleWater').value;
+
+            const soilData = convertToTechnical(ph, fertility, water);
+
+            const requestData = {
+                soil_data: soilData,
+                variety_name: variety,
+                land_area: landArea
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/recommendations`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('Rekomendasi berhasil dibuat!', 'success');
+                    displayRecommendation(data.data);
+                } else {
+                    showAlert(data.error || 'Gagal membuat rekomendasi', 'error');
+                }
+            } catch (error) {
+                showAlert('Terjadi kesalahan: ' + error.message, 'error');
+            }
+        }
+
+        // Tab Navigation
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'history') {
+                loadHistory();
+            }
+        }
+
+        // Recommendation
+        async function handleRecommendation(e) {
+            e.preventDefault();
+
+            const soilData = {
+                ph: parseFloat(document.getElementById('soil_ph').value),
+                nitrogen: parseFloat(document.getElementById('soil_nitrogen').value),
+                phosphorus: parseFloat(document.getElementById('soil_phosphorus').value),
+                potassium: parseFloat(document.getElementById('soil_potassium').value),
+                c_organik: parseFloat(document.getElementById('soil_c_organik').value),
+                temperature: parseFloat(document.getElementById('soil_temperature').value),
+                humidity: parseFloat(document.getElementById('soil_humidity').value)
+            };
+
+            const requestData = {
+                soil_data: soilData,
+                variety_name: document.getElementById('variety_name').value,
+                land_area: parseFloat(document.getElementById('land_area').value)
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/recommendations`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('Rekomendasi berhasil dibuat!', 'success');
+                    displayRecommendation(data.data);
+                } else {
+                    showAlert(data.error || 'Gagal membuat rekomendasi', 'error');
+                }
+            } catch (error) {
+                showAlert('Terjadi kesalahan: ' + error.message, 'error');
+            }
+        }
+
+        function displayRecommendation(rec) {
+            document.getElementById('recommendationResult').classList.remove('hidden');
+            document.getElementById('rec_id').textContent = rec.id;
+            document.getElementById('rec_variety').textContent = rec.variety_name;
+            document.getElementById('rec_land_area').textContent = rec.land_area;
+            document.getElementById('rec_total_cost').textContent = formatCurrency(rec.total_cost);
+            document.getElementById('rec_soil_analysis').textContent = rec.soil_analysis;
+
+            const fertilizersHtml = rec.fertilizers.map(f => `
+                <div class="fertilizer-item">
+                    <h4>${f.fertilizer_name}</h4>
+                    <div class="fertilizer-details">
+                        <div><strong>Dosis/ha:</strong> ${f.dose_per_ha.toFixed(2)} kg</div>
+                        <div><strong>Total:</strong> ${f.total_dose.toFixed(2)} kg</div>
+                        <div><strong>Biaya:</strong> ${formatCurrency(f.cost)}</div>
+                        <div><strong>Kandungan:</strong> N:${f.n_content}% P:${f.p_content}% K:${f.k_content}%</div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('rec_fertilizers').innerHTML = fertilizersHtml;
+
+            const scheduleHtml = rec.application_schedule.map(s => `
+                <div class="schedule-item">
+                    <strong>${s.phase}</strong> (Hari ke-${s.days_after})<br>
+                    <small>N: ${(s.n_percent * 100).toFixed(0)}% | P: ${(s.p_percent * 100).toFixed(0)}% | K: ${(s.k_percent * 100).toFixed(0)}%</small><br>
+                    <small style="color: #666;">${s.description}</small>
+                </div>
+            `).join('');
+            document.getElementById('rec_schedule').innerHTML = scheduleHtml;
+
+            document.getElementById('recommendationResult').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Soil Analysis
+        async function handleAnalysis(e) {
+            e.preventDefault();
+
+            const soilData = {
+                ph: parseFloat(document.getElementById('analysis_ph').value),
+                nitrogen: parseFloat(document.getElementById('analysis_nitrogen').value),
+                phosphorus: parseFloat(document.getElementById('analysis_phosphorus').value),
+                potassium: parseFloat(document.getElementById('analysis_potassium').value),
+                c_organik: parseFloat(document.getElementById('analysis_c_organik').value),
+                temperature: parseFloat(document.getElementById('analysis_temperature').value),
+                humidity: parseFloat(document.getElementById('analysis_humidity').value)
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/soil/analyze`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(soilData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayAnalysis(data.data);
+                } else {
+                    showAlert(data.error || 'Gagal menganalisis tanah', 'error');
+                }
+            } catch (error) {
+                showAlert('Terjadi kesalahan: ' + error.message, 'error');
+            }
+        }
+
+        function displayAnalysis(data) {
+            document.getElementById('analysisResult').classList.remove('hidden');
+
+            const analysisDataHtml = `
+                <div class="analysis-item">
+                    <div class="label">pH</div>
+                    <div class="value">${data.soil_data.ph}</div>
+                    <div class="status ${getStatusClass(data.soil_data.ph, 6.0, 7.0)}">${getStatus(data.soil_data.ph, 6.0, 7.0)}</div>
+                </div>
+                <div class="analysis-item">
+                    <div class="label">Nitrogen</div>
+                    <div class="value">${data.soil_data.nitrogen}%</div>
+                    <div class="status ${getStatusClass(data.soil_data.nitrogen, 0.20, 0.50)}">${getStatus(data.soil_data.nitrogen, 0.20, 0.50)}</div>
+                </div>
+                <div class="analysis-item">
+                    <div class="label">Fosfor</div>
+                    <div class="value">${data.soil_data.phosphorus}</div>
+                    <div class="status ${getStatusClass(data.soil_data.phosphorus, 10, 25)}">${getStatus(data.soil_data.phosphorus, 10, 25)}</div>
+                </div>
+                <div class="analysis-item">
+                    <div class="label">Kalium</div>
+                    <div class="value">${data.soil_data.potassium}</div>
+                    <div class="status ${getStatusClass(data.soil_data.potassium, 0.30, 0.60)}">${getStatus(data.soil_data.potassium, 0.30, 0.60)}</div>
+                </div>
+            `;
+            document.getElementById('analysisData').innerHTML = analysisDataHtml;
+
+            if (data.recommendations && data.recommendations.length > 0) {
+                const recsHtml = data.recommendations.map(r => 
+                    `<div style="background: white; padding: 12px; margin: 5px 0; border-radius: 5px; border-left: 3px solid #f59e0b;">
+                        ⚠️ ${r}
+                    </div>`
+                ).join('');
+                document.getElementById('analysisRecommendations').innerHTML = recsHtml;
+            } else {
+                document.getElementById('analysisRecommendations').innerHTML = 
+                    '<div style="background: #c6f6d5; padding: 15px; border-radius: 5px; color: #22543d;">Kondisi tanah dalam keadaan baik!</div>';
+            }
+
+            document.getElementById('analysisResult').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Cost Estimation
+        async function handleCostEstimation(e) {
+            e.preventDefault();
+
+            const requestData = {
+                soil_data: {
+                    ph: parseFloat(document.getElementById('cost_ph').value),
+                    nitrogen: parseFloat(document.getElementById('cost_nitrogen').value),
+                    phosphorus: parseFloat(document.getElementById('cost_phosphorus').value),
+                    potassium: parseFloat(document.getElementById('cost_potassium').value),
+                    c_organik: parseFloat(document.getElementById('cost_c_organik').value),
+                    temperature: parseFloat(document.getElementById('cost_temperature').value),
+                    humidity: parseFloat(document.getElementById('cost_humidity').value)
+                },
+                variety_name: document.getElementById('cost_variety_name').value,
+                land_area: parseFloat(document.getElementById('cost_land_area').value)
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/cost/estimate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayCostEstimation(data.data);
+                } else {
+                    showAlert(data.error || 'Gagal menghitung estimasi', 'error');
+                }
+            } catch (error) {
+                showAlert('Terjadi kesalahan: ' + error.message, 'error');
+            }
+        }
+
+        function displayCostEstimation(data) {
+            document.getElementById('costResult').classList.remove('hidden');
+            document.getElementById('cost_total').textContent = formatCurrency(data.total_cost);
+            document.getElementById('cost_per_ha').textContent = formatCurrency(data.cost_per_ha);
+
+            const fertilizersHtml = data.fertilizers.map(f => `
+                <div class="fertilizer-item">
+                    <h4>${f.fertilizer_name}</h4>
+                    <div class="fertilizer-details">
+                        <div><strong>Dosis/ha:</strong> ${f.dose_per_ha.toFixed(2)} kg</div>
+                        <div><strong>Total Dosis:</strong> ${f.total_dose.toFixed(2)} kg</div>
+                        <div><strong>Biaya:</strong> ${formatCurrency(f.cost)}</div>
+                        <div><strong>Kandungan:</strong> N:${f.n_content}% P:${f.p_content}% K:${f.k_content}%</div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('cost_fertilizers').innerHTML = fertilizersHtml;
+
+            document.getElementById('costResult').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // History
+        async function loadHistory() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '<div class="loading"><div class="spinner"></div><p>Memuat riwayat...</p></div>';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/recommendations/user/${currentUser.id}`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.data) {
+                    if (data.data.length === 0) {
+                        historyList.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">Belum ada riwayat rekomendasi</p>';
+                    } else {
+                        const historyHtml = data.data.map(rec => `
+                            <div class="history-item" onclick="viewRecommendation('${rec.id}')">
+                                <h4>${rec.variety_name} - ${rec.land_area} ha</h4>
+                                <div class="history-meta">
+                                    <span>${new Date(rec.created_at).toLocaleDateString('id-ID')}</span>
+                                    <span>${formatCurrency(rec.total_cost)}</span>
+                                    <span> ${rec.fertilizers ? rec.fertilizers.length : 0} pupuk</span>
+                                </div>
+                            </div>
+                        `).join('');
+                        historyList.innerHTML = historyHtml;
+                    }
+                } else {
+                    historyList.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">Gagal memuat riwayat</p>';
+                }
+            } catch (error) {
+                historyList.innerHTML = '<p style="text-align: center; color: #e53e3e; padding: 40px;">Terjadi kesalahan saat memuat riwayat</p>';
+            }
+        }
+
+        async function viewRecommendation(id) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/recommendations/${id}`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showTab('recommendation');
+                    displayRecommendation(data.data);
+                }
+            } catch (error) {
+                showAlert('Gagal memuat detail rekomendasi', 'error');
+            }
+        }
+
+        // Utility Functions
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            alert.className = `alert alert-${type} show`;
+            alert.textContent = message;
+            setTimeout(() => {
+                alert.className = 'alert';
+            }, 5000);
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function getStatus(value, lowThreshold, highThreshold) {
+            if (value < lowThreshold) return 'Rendah';
+            if (value <= highThreshold) return 'Sedang';
+            return 'Tinggi';
+        }
+
+        function getStatusClass(value, lowThreshold, highThreshold) {
+            if (value < lowThreshold) return 'status-low';
+            if (value <= highThreshold) return 'status-medium';
+            return 'status-high';
+        }
+    </script>
+</body>
+</html>

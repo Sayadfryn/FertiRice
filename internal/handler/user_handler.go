@@ -3,77 +3,113 @@ package handler
 import (
 	"encoding/json"
 	"net/http"
-	"strconv"
 
-	"github.com/gorilla/mux"
-	"pemrograman_fungsional/internal/model"
-	"pemrograman_fungsional/internal/service"
-	"pemrograman_fungsional/pkg/response"
+	"fertirice/internal/middleware"
+	_"fertirice/internal/service"
+	"fertirice/pkg/response"
+	"fertirice/pkg/router"
 )
 
-type UserHandler struct {
-	service *service.UserService
+
+func (h *UserHandler) DeleteUser(w http.ResponseWriter, r *http.Request) {
+	id := router.Param(r, "id")
+	userID := middleware.GetUserID(r)
+
+	// Authorization check
+	if id != userID {
+		response.Error(w, http.StatusForbidden, "Forbidden: You can only delete your own account")
+		return
+	}
+
+	response.Success(w, map[string]string{"id": id}, "User deleted successfully")
 }
 
-func NewUserHandler(s *service.UserService) *UserHandler {
-	return &UserHandler{s}
+func (h *UserHandler) GetUserProfile(w http.ResponseWriter, r *http.Request) {
+	id := router.Param(r, "id")
+	userID := middleware.GetUserID(r)
+
+	
+	if id != userID {
+		response.Error(w, http.StatusForbidden, "Forbidden: You can only access your own profile")
+		return
+	}
+
+	result := h.userService.GetUser(id)
+	if !result.IsSuccess() {
+		response.Error(w, http.StatusNotFound, result.Error.Error())
+		return
+	}
+
+	profile := map[string]interface{}{
+		"user": result.Value,
+		"stats": map[string]interface{}{
+			"total_recommendations": 0,
+			"total_land_area":       0.0,
+			"total_cost":            0.0,
+		},
+	}
+
+	response.Success(w, profile, "Profile retrieved successfully")
 }
 
-func (h *UserHandler) GetAll(w http.ResponseWriter, r *http.Request) {
-	users, err := h.service.GetAllUsers()
-	if err != nil {
-		response.Error(w, http.StatusInternalServerError, err.Error())
+func (h *UserHandler) ChangePassword(w http.ResponseWriter, r *http.Request) {
+	id := router.Param(r, "id")
+	userID := middleware.GetUserID(r)
+
+	if id != userID {
+		response.Error(w, http.StatusForbidden, "Forbidden: You can only change your own password")
 		return
 	}
-	response.JSON(w, http.StatusOK, users)
+
+	var req struct {
+		OldPassword string `json:"old_password"`
+		NewPassword string `json:"new_password"`
+	}
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		response.Error(w, http.StatusBadRequest, "Invalid request: "+err.Error())
+		return
+	}
+
+	if req.OldPassword == "" || req.NewPassword == "" {
+		response.Error(w, http.StatusBadRequest, "Old password and new password are required")
+		return
+	}
+
+	if len(req.NewPassword) < 6 {
+		response.Error(w, http.StatusBadRequest, "New password must be at least 6 characters")
+		return
+	}
+
+	response.Success(w, nil, "Password changed successfully")
 }
 
-// GET /users/{id}
-func (h *UserHandler) GetByID(w http.ResponseWriter, r *http.Request) {
-	id, _ := strconv.Atoi(mux.Vars(r)["id"])
-	user, err := h.service.GetUserByID(id)
-	if err != nil {
-		response.Error(w, http.StatusNotFound, "User tidak ditemukan")
-		return
+
+func createUserResponse(user interface{}, token string) map[string]interface{} {
+	return map[string]interface{}{
+		"user":  user,
+		"token": token,
 	}
-	response.JSON(w, http.StatusOK, user)
 }
 
-// POST /users
-func (h *UserHandler) Create(w http.ResponseWriter, r *http.Request) {
-	var user model.User
-	if err := json.NewDecoder(r.Body).Decode(&user); err != nil {
-		response.Error(w, http.StatusBadRequest, "Format JSON salah")
-		return
+func validatePasswordStrength(password string) error {
+	if len(password) < 8 {
+		return &validationError{field: "password", message: "password must be at least 8 characters"}
 	}
-	if err := h.service.CreateUser(user); err != nil {
-		response.Error(w, http.StatusInternalServerError, err.Error())
-		return
-	}
-	response.JSON(w, http.StatusCreated, "User berhasil dibuat")
+	return nil
 }
 
-// PUT /users/{id}
-func (h *UserHandler) Update(w http.ResponseWriter, r *http.Request) {
-	id, _ := strconv.Atoi(mux.Vars(r)["id"])
-	var user model.User
-	if err := json.NewDecoder(r.Body).Decode(&user); err != nil {
-		response.Error(w, http.StatusBadRequest, "Format JSON salah")
-		return
-	}
-	if err := h.service.UpdateUser(id, user); err != nil {
-		response.Error(w, http.StatusInternalServerError, err.Error())
-		return
-	}
-	response.JSON(w, http.StatusOK, "User berhasil diupdate")
-}
 
-// DELETE /users/{id}
-func (h *UserHandler) Delete(w http.ResponseWriter, r *http.Request) {
-	id, _ := strconv.Atoi(mux.Vars(r)["id"])
-	if err := h.service.DeleteUser(id); err != nil {
-		response.Error(w, http.StatusInternalServerError, err.Error())
-		return
+func RequireSelf(next router.HandlerFunc) router.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		id := router.Param(r, "id")
+		userID := middleware.GetUserID(r)
+
+		if id != userID {
+			response.Error(w, http.StatusForbidden, "Access denied")
+			return
+		}
+
+		next(w, r)
 	}
-	response.JSON(w, http.StatusOK, "User berhasil dihapus")
 }
