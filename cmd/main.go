@@ -17,8 +17,6 @@ import (
 	"fertirice/pkg/router"
 )
 
-// ============ PURE CONFIGURATION ============
-
 func loadConfiguration() *config.Config {
 	return config.LoadConfig()
 }
@@ -39,8 +37,6 @@ func getEnvOrDefault(key, defaultValue string) string {
 	}
 	return defaultValue
 }
-
-// ============ DATABASE INITIALIZATION ============
 
 func initializeDatabase() (*sql.DB, error) {
 	dbConfig := createDatabaseConfig()
@@ -65,15 +61,15 @@ func initializeDatabase() (*sql.DB, error) {
 	return db, nil
 }
 
-// ============ DEPENDENCY INJECTION ============
-
 type Dependencies struct {
 	UserRepo           repository.UserRepository
 	FertilizerRepo     repository.FertilizerRepository
 	RecommendationRepo repository.RecommendationRepository
 	UserService        *service.UserService
+	RecommendationService *service.RecommendationService 
 	AuthHandler        *handler.AuthHandler
 	UserHandler        *handler.UserHandler
+	RecommendationHandler *handler.RecommendationHandler  
 }
 
 func initializeDependencies(db *sql.DB) *Dependencies {
@@ -82,60 +78,51 @@ func initializeDependencies(db *sql.DB) *Dependencies {
 	recommendationRepo := repository.NewRecommendationRepository(db)
 	
 	userService := service.NewUserService(userRepo)
+	recommendationService := service.NewRecommendationService(recommendationRepo) 
 	
 	authHandler := handler.NewAuthHandler(userService)
 	userHandler := handler.NewUserHandler(userService)
+	recommendationHandler := handler.NewRecommendationHandler(recommendationService)  
 	
 	return &Dependencies{
 		UserRepo:           userRepo,
 		FertilizerRepo:     fertilizerRepo,
 		RecommendationRepo: recommendationRepo,
 		UserService:        userService,
+		RecommendationService: recommendationService,  
 		AuthHandler:        authHandler,
 		UserHandler:        userHandler,
+		RecommendationHandler: recommendationHandler,  
 	}
 }
-
-// ============ ROUTER SETUP ============
 
 func setupRoutes(deps *Dependencies) *router.Router {
 	r := router.New()
 	
-	// ⚠️ TIDAK PAKAI middleware.CORS() lagi karena sudah di router.ServeHTTP
 	r.Use(middleware.Logger())
 	
-	// Public routes
 	r.POST("/api/auth/register", deps.AuthHandler.Register)
 	r.POST("/api/auth/login", deps.AuthHandler.Login)
 	
-	// Protected routes - User
 	r.GET("/api/users/:id", middleware.JWTAuth()(deps.UserHandler.GetUser))
 	r.PUT("/api/users/:id", middleware.JWTAuth()(deps.UserHandler.UpdateUser))
 	r.DELETE("/api/users/:id", middleware.JWTAuth()(deps.UserHandler.DeleteUser))
 	r.GET("/api/users/:id/profile", middleware.JWTAuth()(deps.UserHandler.GetUserProfile))
 	
-	// Fertilizer routes
 	r.GET("/api/fertilizers", middleware.JWTAuth()(createGetFertilizersHandler(deps.FertilizerRepo)))
 	r.GET("/api/fertilizers/:id", middleware.JWTAuth()(createGetFertilizerHandler(deps.FertilizerRepo)))
 	
-	// Recommendation routes
-	r.POST("/api/recommendations", middleware.JWTAuth()(handler.CreateRecommendation))
-	r.GET("/api/recommendations/:id", middleware.JWTAuth()(handler.GetRecommendation))
-	r.GET("/api/recommendations/user/:userId", middleware.JWTAuth()(handler.GetRecommendationHistory))
+	r.POST("/api/recommendations", middleware.JWTAuth()(deps.RecommendationHandler.CreateRecommendation))
+	r.GET("/api/recommendations/:id", middleware.JWTAuth()(deps.RecommendationHandler.GetRecommendation))
+	r.GET("/api/recommendations/user/:userId", middleware.JWTAuth()(deps.RecommendationHandler.GetRecommendationHistory))
 	
-	// Soil analysis route
-	r.POST("/api/soil/analyze", middleware.JWTAuth()(handler.AnalyzeSoil))
+	r.POST("/api/soil/analyze", middleware.JWTAuth()(deps.RecommendationHandler.AnalyzeSoil))
+	r.POST("/api/cost/estimate", middleware.JWTAuth()(deps.RecommendationHandler.EstimateCost))
 	
-	// Cost estimation route
-	r.POST("/api/cost/estimate", middleware.JWTAuth()(handler.EstimateCost))
-	
-	// Health check
 	r.GET("/health", healthCheckHandler)
 	
 	return r
 }
-
-// ============ HANDLER CREATORS ============
 
 func createGetFertilizersHandler(repo repository.FertilizerRepository) router.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -175,37 +162,33 @@ func healthCheckHandler(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte(`{"status":"healthy","service":"fertirice-api"}`))
 }
 
-// ============ SERVER INITIALIZATION ============
-
 func startServer(port string, handler http.Handler) error {
 	addr := ":" + port
 	
 	log.Println("============================================================")
-	log.Println("🌾 FertiRice API - Functional Programming Edition")
+	log.Println("FertiRice API - Functional Programming Edition")
 	log.Println("============================================================")
-	log.Printf("🚀 Server running on http://localhost%s\n", addr)
-	log.Println("📚 Endpoints: /api/auth/register, /api/auth/login, /health")
+	log.Printf("Server running on http://localhost%s\n", addr)
+	log.Println("Endpoints: /api/auth/register, /api/auth/login, /health")
 	log.Println("============================================================")
 	
 	return http.ListenAndServe(addr, handler)
 }
 
 func cleanup(db *sql.DB) {
-	log.Println("🧹 Cleaning up resources...")
+	log.Println("Cleaning up resources...")
 	if err := database.CloseConnection(db); err != nil {
-		log.Printf("⚠️  Error closing database: %v\n", err)
+		log.Printf("Error closing database: %v\n", err)
 	}
-	log.Println("✅ Cleanup completed")
+	log.Println("Cleanup completed")
 }
-
-// ============ MAIN APPLICATION ============
 
 func main() {
 	cfg := loadConfiguration()
 	
 	db, err := initializeDatabase()
 	if err != nil {
-		log.Fatalf("❌ Database initialization failed: %v", err)
+		log.Fatalf("Database initialization failed: %v", err)
 	}
 	defer cleanup(db)
 	
@@ -213,6 +196,6 @@ func main() {
 	routes := setupRoutes(deps)
 	
 	if err := startServer(cfg.Port, routes); err != nil {
-		log.Fatalf("❌ Server failed to start: %v", err)
+		log.Fatalf("Server failed to start: %v", err)
 	}
 }

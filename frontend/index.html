@@ -246,7 +246,6 @@
             box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
         }
 
-        /* Simple Mode Styles */
         .option-cards {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -1071,14 +1070,6 @@
             document.getElementById('authContainer').classList.add('hidden');
             document.getElementById('mainApp').classList.remove('hidden');
             document.getElementById('welcomeText').textContent = `Halo, ${currentUser.username}!`;
-            loadDashboardStats();
-        }
-
-        // Dashboard
-        async function loadDashboardStats() {
-            document.getElementById('totalRecommendations').textContent = '0';
-            document.getElementById('totalLandArea').textContent = '0 ha';
-            document.getElementById('totalCost').textContent = 'Rp 0';
         }
 
         // Mode Switch
@@ -1099,10 +1090,6 @@
                 simpleMode.classList.add('hidden');
                 advancedMode.classList.remove('hidden');
             }
-        }
-
-        function updateSimpleLandArea(value) {
-            document.getElementById('simpleLandAreaValue').textContent = value;
         }
 
         // Convert simple inputs to technical values
@@ -1186,24 +1173,7 @@
             }
         }
 
-        // Tab Navigation
-        function showTab(tabName) {
-            document.querySelectorAll('.tab-content').forEach(tab => {
-                tab.classList.remove('active');
-            });
-            document.querySelectorAll('.tab').forEach(tab => {
-                tab.classList.remove('active');
-            });
-
-            document.getElementById(tabName + 'Tab').classList.add('active');
-            event.target.classList.add('active');
-
-            if (tabName === 'history') {
-                loadHistory();
-            }
-        }
-
-        // Recommendation
+        // Advanced Recommendation
         async function handleRecommendation(e) {
             e.preventDefault();
 
@@ -1246,37 +1216,220 @@
             }
         }
 
+        // ============================================
+        // DISPLAY RECOMMENDATION - Unified & Improved
+        // ============================================
         function displayRecommendation(rec) {
-            document.getElementById('recommendationResult').classList.remove('hidden');
-            document.getElementById('rec_id').textContent = rec.id;
-            document.getElementById('rec_variety').textContent = rec.variety_name;
-            document.getElementById('rec_land_area').textContent = rec.land_area;
-            document.getElementById('rec_total_cost').textContent = formatCurrency(rec.total_cost);
-            document.getElementById('rec_soil_analysis').textContent = rec.soil_analysis;
-
-            const fertilizersHtml = rec.fertilizers.map(f => `
-                <div class="fertilizer-item">
-                    <h4>${f.fertilizer_name}</h4>
-                    <div class="fertilizer-details">
-                        <div><strong>Dosis/ha:</strong> ${f.dose_per_ha.toFixed(2)} kg</div>
-                        <div><strong>Total:</strong> ${f.total_dose.toFixed(2)} kg</div>
-                        <div><strong>Biaya:</strong> ${formatCurrency(f.cost)}</div>
-                        <div><strong>Kandungan:</strong> N:${f.n_content}% P:${f.p_content}% K:${f.k_content}%</div>
+            console.log(' Displaying recommendation:', rec);
+            
+            // Show result container
+            const resultContainer = document.getElementById('recommendationResult');
+            resultContainer.classList.remove('hidden');
+            
+            // Set basic info with null checks
+            document.getElementById('rec_id').textContent = rec.id || '-';
+            document.getElementById('rec_variety').textContent = rec.variety_name || '-';
+            document.getElementById('rec_land_area').textContent = rec.land_area || '0';
+            document.getElementById('rec_total_cost').textContent = formatCurrency(rec.total_cost || 0);
+            document.getElementById('rec_soil_analysis').textContent = rec.soil_analysis || 'Tidak ada analisis';
+            
+            // Display fertilizers with defensive checks
+            if (rec.fertilizers && rec.fertilizers.length > 0) {
+                const fertilizersHtml = rec.fertilizers.map(f => `
+                    <div class="fertilizer-item">
+                        <h4> ${f.fertilizer_name || 'Unknown'}</h4>
+                        <div class="fertilizer-details">
+                            <div><strong>Dosis/ha:</strong> ${(f.dose_per_ha || 0).toFixed(2)} kg</div>
+                            <div><strong>Total:</strong> ${(f.total_dose || 0).toFixed(2)} kg</div>
+                            <div><strong>Biaya:</strong> ${formatCurrency(f.cost || 0)}</div>
+                            <div><strong>Kandungan:</strong> N:${f.n_content || 0}% P:${f.p_content || 0}% K:${f.k_content || 0}%</div>
+                        </div>
                     </div>
-                </div>
-            `).join('');
-            document.getElementById('rec_fertilizers').innerHTML = fertilizersHtml;
+                `).join('');
+                document.getElementById('rec_fertilizers').innerHTML = fertilizersHtml;
+            } else {
+                document.getElementById('rec_fertilizers').innerHTML = 
+                    '<p style="color: #666; padding: 15px; text-align: center;">Tidak ada data pupuk</p>';
+            }
+            
+            // Display schedule with defensive checks
+            if (rec.application_schedule && rec.application_schedule.length > 0) {
+                const scheduleHtml = rec.application_schedule.map(s => `
+                    <div class="schedule-item">
+                        <strong> ${s.phase || 'Unknown Phase'}</strong> (Hari ke-${s.days_after || 0})<br>
+                        <small>N: ${((s.n_percent || 0) * 100).toFixed(0)}% | 
+                              P: ${((s.p_percent || 0) * 100).toFixed(0)}% | 
+                              K: ${((s.k_percent || 0) * 100).toFixed(0)}%</small><br>
+                        <small style="color: #666;">${s.description || ''}</small>
+                    </div>
+                `).join('');
+                document.getElementById('rec_schedule').innerHTML = scheduleHtml;
+            } else {
+                document.getElementById('rec_schedule').innerHTML = 
+                    '<p style="color: #666; padding: 15px; text-align: center;">Tidak ada jadwal aplikasi</p>';
+            }
 
-            const scheduleHtml = rec.application_schedule.map(s => `
-                <div class="schedule-item">
-                    <strong>${s.phase}</strong> (Hari ke-${s.days_after})<br>
-                    <small>N: ${(s.n_percent * 100).toFixed(0)}% | P: ${(s.p_percent * 100).toFixed(0)}% | K: ${(s.k_percent * 100).toFixed(0)}%</small><br>
-                    <small style="color: #666;">${s.description}</small>
-                </div>
-            `).join('');
-            document.getElementById('rec_schedule').innerHTML = scheduleHtml;
+            // Smooth scroll to result
+            setTimeout(() => {
+                document.getElementById('recommendationResult').scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }, 100);
+        }
 
-            document.getElementById('recommendationResult').scrollIntoView({ behavior: 'smooth' });
+        // ============================================
+        // LOAD HISTORY - Improved with better error handling
+        // ============================================
+        async function loadHistory() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '<div class="loading"><div class="spinner"></div><p>Memuat riwayat...</p></div>';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/recommendations/user/${currentUser.id}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                console.log(' History Response:', data);
+
+                if (data.success) {
+                    if (!data.data || data.data.length === 0) {
+                        historyList.innerHTML = `
+                            <div style="text-align: center; padding: 60px 20px;">
+                                <div style="font-size: 64px; margin-bottom: 20px;"></div>
+                                <h3 style="color: #666; margin-bottom: 10px;">Belum Ada Riwayat</h3>
+                                <p style="color: #999;">Buat rekomendasi pertama Anda untuk melihat riwayat</p>
+                            </div>
+                        `;
+                    } else {
+                        const historyHtml = data.data.map(rec => {
+                            const date = new Date(rec.created_at).toLocaleDateString('id-ID', {
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric'
+                            });
+                            
+                            const fertCount = rec.fertilizers ? rec.fertilizers.length : 0;
+                            
+                            return `
+                                <div class="history-item" onclick="viewRecommendation('${rec.id}')">
+                                    <h4> ${rec.variety_name} - ${rec.land_area} ha</h4>
+                                    <div class="history-meta">
+                                        <span> ${date}</span>
+                                        <span> ${formatCurrency(rec.total_cost)}</span>
+                                        <span> ${fertCount} pupuk</span>
+                                    </div>
+                                    <p style="font-size: 13px; color: #888; margin-top: 5px;">
+                                        ID: ${rec.id}
+                                    </p>
+                                </div>
+                            `;
+                        }).join('');
+                        historyList.innerHTML = historyHtml;
+                    }
+                } else {
+                    historyList.innerHTML = `
+                        <div style="text-align: center; padding: 60px 20px;">
+                            <div style="font-size: 64px; margin-bottom: 20px;"></div>
+                            <h3 style="color: #e53e3e; margin-bottom: 10px;">Gagal Memuat Riwayat</h3>
+                            <p style="color: #999;">${data.error || 'Terjadi kesalahan'}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error(' Load History Error:', error);
+                historyList.innerHTML = `
+                    <div style="text-align: center; padding: 60px 20px;">
+                        <div style="font-size: 64px; margin-bottom: 20px;"></div>
+                        <h3 style="color: #e53e3e; margin-bottom: 10px;">Kesalahan Jaringan</h3>
+                        <p style="color: #999;">${error.message}</p>
+                        <button onclick="loadHistory()" class="btn btn-primary" style="margin-top: 20px;">
+                            Coba Lagi
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        // ============================================
+        // VIEW RECOMMENDATION - Improved with better flow
+        // ============================================
+        async function viewRecommendation(id) {
+            try {
+                console.log(' Loading recommendation:', id);
+                showAlert('Memuat detail rekomendasi...', 'success');
+                
+                const response = await fetch(`${API_BASE_URL}/recommendations/${id}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                console.log(' Response:', data);
+
+                if (!response.ok) {
+                    throw new Error(data.error || `HTTP Error ${response.status}`);
+                }
+
+                if (data.success && data.data) {
+                    // Switch to recommendation tab
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                    
+                    document.getElementById('recommendationTab').classList.add('active');
+                    document.querySelectorAll('.tab')[0].classList.add('active');
+                    
+                    // Display the recommendation
+                    displayRecommendation(data.data);
+                    
+                    showAlert(' Detail rekomendasi berhasil dimuat!', 'success');
+                } else {
+                    throw new Error(data.error || 'Format response tidak valid');
+                }
+            } catch (error) {
+                console.error(' View recommendation error:', error);
+                showAlert(' ' + error.message, 'error');
+            }
+        }
+
+        // ============================================
+        // SHOW TAB - Improved
+        // ============================================
+        function showTab(tabName) {
+            // Remove active from all
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Add active to selected
+            const targetTab = document.getElementById(tabName + 'Tab');
+            if (targetTab) {
+                targetTab.classList.add('active');
+            }
+            
+            // Add active to button
+            const tabButtons = document.querySelectorAll('.tab');
+            const tabNames = ['recommendation', 'analysis', 'cost', 'history'];
+            const tabIndex = tabNames.indexOf(tabName);
+            if (tabIndex >= 0 && tabButtons[tabIndex]) {
+                tabButtons[tabIndex].classList.add('active');
+            }
+
+            // Load data if needed
+            if (tabName === 'history') {
+                loadHistory();
+            }
         }
 
         // Soil Analysis
@@ -1345,13 +1498,13 @@
             if (data.recommendations && data.recommendations.length > 0) {
                 const recsHtml = data.recommendations.map(r => 
                     `<div style="background: white; padding: 12px; margin: 5px 0; border-radius: 5px; border-left: 3px solid #f59e0b;">
-                        ⚠️ ${r}
+                         ${r}
                     </div>`
                 ).join('');
                 document.getElementById('analysisRecommendations').innerHTML = recsHtml;
             } else {
                 document.getElementById('analysisRecommendations').innerHTML = 
-                    '<div style="background: #c6f6d5; padding: 15px; border-radius: 5px; color: #22543d;">Kondisi tanah dalam keadaan baik!</div>';
+                    '<div style="background: #c6f6d5; padding: 15px; border-radius: 5px; color: #22543d;"> Kondisi tanah dalam keadaan baik!</div>';
             }
 
             document.getElementById('analysisResult').scrollIntoView({ behavior: 'smooth' });
@@ -1418,70 +1571,16 @@
             document.getElementById('costResult').scrollIntoView({ behavior: 'smooth' });
         }
 
-        // History
-        async function loadHistory() {
-            const historyList = document.getElementById('historyList');
-            historyList.innerHTML = '<div class="loading"><div class="spinner"></div><p>Memuat riwayat...</p></div>';
-
-            try {
-                const response = await fetch(`${API_BASE_URL}/recommendations/user/${currentUser.id}`, {
-                    headers: {
-                        'Authorization': `Bearer ${authToken}`
-                    }
-                });
-
-                const data = await response.json();
-
-                if (data.success && data.data) {
-                    if (data.data.length === 0) {
-                        historyList.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">Belum ada riwayat rekomendasi</p>';
-                    } else {
-                        const historyHtml = data.data.map(rec => `
-                            <div class="history-item" onclick="viewRecommendation('${rec.id}')">
-                                <h4>${rec.variety_name} - ${rec.land_area} ha</h4>
-                                <div class="history-meta">
-                                    <span>${new Date(rec.created_at).toLocaleDateString('id-ID')}</span>
-                                    <span>${formatCurrency(rec.total_cost)}</span>
-                                    <span> ${rec.fertilizers ? rec.fertilizers.length : 0} pupuk</span>
-                                </div>
-                            </div>
-                        `).join('');
-                        historyList.innerHTML = historyHtml;
-                    }
-                } else {
-                    historyList.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">Gagal memuat riwayat</p>';
-                }
-            } catch (error) {
-                historyList.innerHTML = '<p style="text-align: center; color: #e53e3e; padding: 40px;">Terjadi kesalahan saat memuat riwayat</p>';
-            }
-        }
-
-        async function viewRecommendation(id) {
-            try {
-                const response = await fetch(`${API_BASE_URL}/recommendations/${id}`, {
-                    headers: {
-                        'Authorization': `Bearer ${authToken}`
-                    }
-                });
-
-                const data = await response.json();
-
-                if (data.success) {
-                    showTab('recommendation');
-                    displayRecommendation(data.data);
-                }
-            } catch (error) {
-                showAlert('Gagal memuat detail rekomendasi', 'error');
-            }
-        }
-
-        // Utility Functions
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
         function showAlert(message, type) {
             const alert = document.getElementById('alert');
             alert.className = `alert alert-${type} show`;
             alert.textContent = message;
+            
             setTimeout(() => {
-                alert.className = 'alert';
+                alert.classList.remove('show');
             }, 5000);
         }
 
@@ -1504,6 +1603,8 @@
             if (value <= highThreshold) return 'status-medium';
             return 'status-high';
         }
+
+        console.log(' FertiRice initialized');
+        console.log(' API URL:', API_BASE_URL);
+        console.log('\ User:', currentUser.username || 'Not logged in');
     </script>
-</body>
-</html>

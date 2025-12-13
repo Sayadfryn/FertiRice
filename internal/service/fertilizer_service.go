@@ -3,6 +3,7 @@ package service
 import (
 	"errors"
 	"fertirice/internal/domain"
+	"fertirice/internal/functional"
 	"math"
 	"time"
 )
@@ -101,35 +102,29 @@ func MapToDoses(nDose, pDose, kDose, landArea float64) []domain.FertilizerDose {
 }
 
 
-func ConvertToRecommendedFertilizers(doses []domain.FertilizerDose) []domain.RecommendedFertilizer {
+func ConvertToRecommendedFertilizers(
+	doses []domain.FertilizerDose,
+) []domain.RecommendedFertilizer {
+
 	result := make([]domain.RecommendedFertilizer, len(doses))
+
 	for i, dose := range doses {
-		result[i] = domain.RecommendedFertilizer{
-			FertilizerName: dose.FertilizerName,
-			DosePerHa:      dose.DosePerHa,
-			TotalDose:      dose.TotalDose,
-			Cost:           dose.Cost,
-			NContent:       dose.NContent,
-			PContent:       dose.PContent,
-			KContent:       dose.KContent,
-		}
+		result[i] = domain.RecommendedFertilizer(dose)
 	}
+
 	return result
 }
 
-func MapToRecommendedFertilizers(doses []domain.FertilizerDose) []domain.RecommendedFertilizer {
+
+func MapToRecommendedFertilizers(
+	doses []domain.FertilizerDose,
+) []domain.RecommendedFertilizer {
+
 	return mapSlice(doses, func(dose domain.FertilizerDose) domain.RecommendedFertilizer {
-		return domain.RecommendedFertilizer{
-			FertilizerName: dose.FertilizerName,
-			DosePerHa:      dose.DosePerHa,
-			TotalDose:      dose.TotalDose,
-			Cost:           dose.Cost,
-			NContent:       dose.NContent,
-			PContent:       dose.PContent,
-			KContent:       dose.KContent,
-		}
+		return domain.RecommendedFertilizer(dose)
 	})
 }
+
 
 func mapSlice[T any, R any](slice []T, fn func(T) R) []R {
 	result := make([]R, len(slice))
@@ -172,24 +167,69 @@ func CalculateAllDosesConcurrent(soil domain.SoilData, variety domain.VarietyReq
 	return results["N"], results["P"], results["K"]
 }
 
-func GenerateRecommendation(req domain.RecommendationRequest, userID string) domain.Result[domain.Recommendation] {
+// func GenerateRecommendation(req domain.RecommendationRequest, userID string) domain.Result[domain.Recommendation] {
+// 	if err := validateRequest(req); err != nil {
+// 		return domain.NewError[domain.Recommendation](err)
+// 	}
+
+// 	variety, err := GetRiceVariety(req.VarietyName)
+// 	if err != nil {
+// 		return domain.NewError[domain.Recommendation](err)
+// 	}
+
+// 	nDose, pDose, kDose := CalculateAllDosesConcurrent(req.SoilData, variety, req.LandArea)
+	
+// 	fertilizerDoses := MapToDoses(nDose, pDose, kDose, req.LandArea)
+	
+// 	recommendedFertilizers := ConvertToRecommendedFertilizers(fertilizerDoses)
+	
+// 	totalCost := ReduceTotalCost(fertilizerDoses)
+	
+// 	schedule := GenerateApplicationSchedule(variety.GrowthDuration)
+// 	soilAnalysis := AnalyzeSoilCondition(req.SoilData)
+
+// 	recommendation := domain.Recommendation{
+// 		ID:                  generateID(),
+// 		UserID:              userID,
+// 		VarietyName:         req.VarietyName,
+// 		SoilData:            req.SoilData,
+// 		VarietyRequirements: variety,
+// 		LandArea:            req.LandArea,
+// 		Fertilizers:         recommendedFertilizers, 
+// 		ApplicationSchedule: schedule,
+// 		TotalCost:           totalCost,
+// 		SoilAnalysis:        soilAnalysis,
+// 		CreatedAt:           time.Now(),
+// 		UpdatedAt:           time.Now(),
+// 	}
+
+// 	return domain.NewSuccess(recommendation)
+// }
+
+func GenerateRecommendation(
+	req domain.RecommendationRequest,
+	userID string,
+) functional.Result[domain.Recommendation] {
+
 	if err := validateRequest(req); err != nil {
-		return domain.NewError[domain.Recommendation](err)
+		return functional.NewError[domain.Recommendation](err)
 	}
 
 	variety, err := GetRiceVariety(req.VarietyName)
 	if err != nil {
-		return domain.NewError[domain.Recommendation](err)
+		return functional.NewError[domain.Recommendation](err)
 	}
 
-	nDose, pDose, kDose := CalculateAllDosesConcurrent(req.SoilData, variety, req.LandArea)
-	
+	nDose, pDose, kDose := CalculateAllDosesConcurrent(
+		req.SoilData,
+		variety,
+		req.LandArea,
+	)
+
 	fertilizerDoses := MapToDoses(nDose, pDose, kDose, req.LandArea)
-	
 	recommendedFertilizers := ConvertToRecommendedFertilizers(fertilizerDoses)
-	
 	totalCost := ReduceTotalCost(fertilizerDoses)
-	
+
 	schedule := GenerateApplicationSchedule(variety.GrowthDuration)
 	soilAnalysis := AnalyzeSoilCondition(req.SoilData)
 
@@ -200,7 +240,7 @@ func GenerateRecommendation(req domain.RecommendationRequest, userID string) dom
 		SoilData:            req.SoilData,
 		VarietyRequirements: variety,
 		LandArea:            req.LandArea,
-		Fertilizers:         recommendedFertilizers, 
+		Fertilizers:         recommendedFertilizers,
 		ApplicationSchedule: schedule,
 		TotalCost:           totalCost,
 		SoilAnalysis:        soilAnalysis,
@@ -208,8 +248,9 @@ func GenerateRecommendation(req domain.RecommendationRequest, userID string) dom
 		UpdatedAt:           time.Now(),
 	}
 
-	return domain.NewSuccess(recommendation)
+	return functional.NewSuccess(recommendation)
 }
+
 
 
 func validateRequest(req domain.RecommendationRequest) error {

@@ -1,6 +1,5 @@
     -- ============================================
 -- FertiRice Database Migrations
--- Manual SQL Script (jika diperlukan)
 -- ============================================
 
 -- Create Database

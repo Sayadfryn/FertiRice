@@ -9,23 +9,19 @@ import (
 	"fertirice/internal/service"
 	"fertirice/pkg/response"
 	"fertirice/pkg/router"
+	"fertirice/internal/repository"
+
 )
 
-
-func decodeRecommendationRequest(r *http.Request) (domain.RecommendationRequest, error) {
-	var req domain.RecommendationRequest
-	err := json.NewDecoder(r.Body).Decode(&req)
-	return req, err
+type RecommendationHandler struct {
+	service *service.RecommendationService
 }
 
-func decodeSoilData(r *http.Request) (domain.SoilData, error) {
-	var soil domain.SoilData
-	err := json.NewDecoder(r.Body).Decode(&soil)
-	return soil, err
+func NewRecommendationHandler(service *service.RecommendationService) *RecommendationHandler {
+	return &RecommendationHandler{service: service}
 }
 
-
-func CreateRecommendation(w http.ResponseWriter, r *http.Request) {
+func (h *RecommendationHandler) CreateRecommendation(w http.ResponseWriter, r *http.Request) {
 	req, err := decodeRecommendationRequest(r)
 	if err != nil {
 		response.Error(w, http.StatusBadRequest, "Invalid request: "+err.Error())
@@ -34,7 +30,7 @@ func CreateRecommendation(w http.ResponseWriter, r *http.Request) {
 
 	userID := middleware.GetUserID(r)
 
-	result := service.GenerateRecommendation(req, userID)
+	result := h.service.CreateRecommendation(req, userID)
 
 	if !result.IsSuccess() {
 		response.Error(w, http.StatusBadRequest, result.Error.Error())
@@ -44,23 +40,43 @@ func CreateRecommendation(w http.ResponseWriter, r *http.Request) {
 	response.Created(w, result.Value, "Rekomendasi pemupukan berhasil dibuat")
 }
 
-func GetRecommendation(w http.ResponseWriter, r *http.Request) {
+func (h *RecommendationHandler) GetRecommendation(w http.ResponseWriter, r *http.Request) {
 	id := router.Param(r, "id")
 
-	mockRec := createMockRecommendation(id)
+	result := h.service.GetRecommendation(id)
 
-	response.Success(w, mockRec, "Data rekomendasi ditemukan")
+	if !result.IsSuccess() {
+		if repository.IsNotFoundError(result.Error) {
+			response.Error(w, http.StatusNotFound, "Recommendation not found")
+			return
+		}
+		response.Error(w, http.StatusInternalServerError, result.Error.Error())
+		return
+	}
+
+	response.Success(w, result.Value, "Data rekomendasi ditemukan")
 }
 
-func GetRecommendationHistory(w http.ResponseWriter, r *http.Request) {
-	userID := middleware.GetUserID(r)
+func (h *RecommendationHandler) GetRecommendationHistory(w http.ResponseWriter, r *http.Request) {
+	userId := router.Param(r, "userId")
+	
+	currentUserID := middleware.GetUserID(r)
+	if userId != currentUserID {
+		response.Error(w, http.StatusForbidden, "Forbidden: You can only access your own history")
+		return
+	}
 
-	history := createMockHistory(userID)
+	result := h.service.GetUserHistory(userId)
 
-	response.Success(w, history, "Riwayat rekomendasi berhasil diambil")
+	if !result.IsSuccess() {
+		response.Error(w, http.StatusInternalServerError, result.Error.Error())
+		return
+	}
+
+	response.Success(w, result.Value, "Riwayat rekomendasi berhasil diambil")
 }
 
-func AnalyzeSoil(w http.ResponseWriter, r *http.Request) {
+func (h *RecommendationHandler) AnalyzeSoil(w http.ResponseWriter, r *http.Request) {
 	soilData, err := decodeSoilData(r)
 	if err != nil {
 		response.Error(w, http.StatusBadRequest, "Invalid soil data: "+err.Error())
@@ -68,15 +84,13 @@ func AnalyzeSoil(w http.ResponseWriter, r *http.Request) {
 	}
 
 	analysis := service.AnalyzeSoilCondition(soilData)
-
 	recommendations := generateSoilRecommendations(soilData)
-
 	result := createAnalysisResult(soilData, analysis, recommendations)
 
 	response.Success(w, result, "Analisis tanah berhasil")
 }
 
-func EstimateCost(w http.ResponseWriter, r *http.Request) {
+func (h *RecommendationHandler) EstimateCost(w http.ResponseWriter, r *http.Request) {
 	req, err := decodeRecommendationRequest(r)
 	if err != nil {
 		response.Error(w, http.StatusBadRequest, "Invalid request: "+err.Error())
@@ -94,14 +108,23 @@ func EstimateCost(w http.ResponseWriter, r *http.Request) {
 	)
 
 	fertilizers := service.MapToDoses(nDose, pDose, kDose, req.LandArea)
-
 	totalCost := service.ReduceTotalCost(fertilizers)
-
 	result := createCostEstimationResult(req.LandArea, fertilizers, totalCost)
 
 	response.Success(w, result, "Estimasi biaya berhasil dihitung")
 }
 
+func decodeRecommendationRequest(r *http.Request) (domain.RecommendationRequest, error) {
+	var req domain.RecommendationRequest
+	err := json.NewDecoder(r.Body).Decode(&req)
+	return req, err
+}
+
+func decodeSoilData(r *http.Request) (domain.SoilData, error) {
+	var soil domain.SoilData
+	err := json.NewDecoder(r.Body).Decode(&soil)
+	return soil, err
+}
 
 func createAnalysisResult(soil domain.SoilData, analysis string, recommendations []string) map[string]interface{} {
 	return map[string]interface{}{
@@ -126,30 +149,6 @@ func calculateCostPerHa(totalCost, landArea float64) float64 {
 	}
 	return totalCost / landArea
 }
-
-
-func createMockRecommendation(id string) domain.Recommendation {
-	return domain.Recommendation{
-		ID:     id,
-		UserID: "user-123",
-		SoilData: domain.SoilData{
-			Nitrogen:   0.15,
-			Phosphorus: 12,
-			Potassium:  0.35,
-			PH:         6.5,
-		},
-		LandArea:  1.5,
-		TotalCost: 1250000,
-	}
-}
-
-func createMockHistory(userID string) []domain.Recommendation {
-	return []domain.Recommendation{
-		createMockRecommendation("REC-001"),
-		createMockRecommendation("REC-002"),
-	}
-}
-
 
 func generateSoilRecommendations(soil domain.SoilData) []string {
 	recommendations := make([]string, 0)

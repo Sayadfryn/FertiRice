@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FertiRice API - Manual Book</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2.5cm;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: white;
+        }
+
+        .container {
+            max-width: 210mm;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Cover Page */
+        .cover {
+            page-break-after: always;
+            text-align: center;
+            padding: 150px 40px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .cover h1 {
+            font-size: 42px;
+            margin-bottom: 30px;
+            font-weight: bold;
+            color: #1a1a1a;
+        }
+
+        .cover h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #444;
+            font-weight: normal;
+        }
+
+        .cover .subtitle {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 60px;
+        }
+
+        .cover .info {
+            margin-top: 80px;
+            font-size: 14px;
+            line-height: 2;
+            color: #555;
+        }
+
+        /* Section */
+        .section {
+            page-break-before: always;
+            padding: 20px 0;
+        }
+
+        .section h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #333;
+        }
+
+        .section h2 {
+            font-size: 18px;
+            margin-top: 25px;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        .section h3 {
+            font-size: 16px;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .section p {
+            margin-bottom: 12px;
+            text-align: justify;
+            font-size: 12px;
+        }
+
+        /* API Endpoint Block */
+        .api-block {
+            margin: 20px 0;
+            page-break-inside: avoid;
+        }
+
+        .api-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #1a1a1a;
+        }
+
+        .api-item {
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+
+        .api-item strong {
+            display: inline-block;
+            width: 150px;
+            color: #000;
+        }
+
+        .api-url {
+            font-family: 'Courier New', monospace;
+            background: #f5f5f5;
+            padding: 8px 12px;
+            border-radius: 4px;
+            display: block;
+            margin: 8px 0;
+            font-size: 11px;
+            word-wrap: break-word;
+        }
+
+        .api-method {
+            display: inline-block;
+            background: #4CAF50;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .api-method.post {
+            background: #2196F3;
+        }
+
+        .api-method.put {
+            background: #FF9800;
+        }
+
+        .api-method.delete {
+            background: #f44336;
+        }
+
+        /* Parameters Table */
+        .param-table {
+            margin: 15px 0;
+            font-size: 11px;
+        }
+
+        .param-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .param-table th {
+            background: #f0f0f0;
+            padding: 8px;
+            text-align: left;
+            border: 1px solid #ddd;
+            font-weight: bold;
+        }
+
+        .param-table td {
+            padding: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .required {
+            color: #d32f2f;
+            font-weight: bold;
+        }
+
+        /* Code Block */
+        .code-block {
+            background: #f8f8f8;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 12px;
+            margin: 12px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            line-height: 1.5;
+            overflow-x: auto;
+            page-break-inside: avoid;
+        }
+
+        /* Response Example */
+        .response-block {
+            margin: 15px 0;
+            page-break-inside: avoid;
+        }
+
+        .response-title {
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4CAF50;
+            padding: 12px;
+            margin: 15px 0;
+            font-size: 11px;
+            page-break-inside: avoid;
+        }
+
+        .warning-box {
+            background: #fff3e0;
+            border-left: 4px solid #FF9800;
+            padding: 12px;
+            margin: 15px 0;
+            font-size: 11px;
+            page-break-inside: avoid;
+        }
+
+        /* List */
+        ul, ol {
+            margin: 10px 0 10px 25px;
+            font-size: 12px;
+        }
+
+        ul li, ol li {
+            margin: 6px 0;
+        }
+
+        /* Variety Card */
+        .variety-card {
+            background: #fafafa;
+            border-left: 3px solid #666;
+            padding: 10px;
+            margin: 10px 0;
+            page-break-inside: avoid;
+        }
+
+        .variety-card h4 {
+            margin: 0 0 6px 0;
+            font-size: 13px;
+        }
+
+        .variety-card p {
+            margin: 3px 0;
+            font-size: 11px;
+        }
+
+        /* Notes */
+        .notes {
+            background: #fffde7;
+            border-left: 3px solid #FFC107;
+            padding: 10px;
+            margin: 15px 0;
+            font-size: 11px;
+            page-break-inside: avoid;
+        }
+
+        .notes-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #F57F17;
+        }
+
+        /* Print Button */
+        .print-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        .print-button:hover {
+            background: #45a049;
+        }
+
+        @media print {
+            .print-button {
+                display: none;
+            }
+
+            body {
+                background: white;
+            }
+
+            .section {
+                page-break-before: always;
+            }
+
+            .api-block, .info-box, .warning-box, .notes, .code-block {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="print-button" onclick="window.print()">📄 Download PDF</button>
+
+    <!-- COVER PAGE -->
+    <div class="cover">
+        <h1>Panduan API FertiRice</h1>
+        <h2>Sistem Rekomendasi Pemupukan Tanaman Padi</h2>
+        <div class="subtitle">Manual Book & Dokumentasi API</div>
+        <div class="info">
+            <div><strong>Kelompok 6</strong></div>
+            <div>Mata Kuliah: Pemrograman Fungsional</div>
+            <div>Teknologi: Go (Golang) + MySQL</div>
+            <div>Paradigma: Functional Programming</div>
+            <div style="margin-top: 40px;">Versi 1.0 - 2025</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- PENDAHULUAN -->
+        <div class="section">
+            <h1>Pendahuluan</h1>
+            <p>
+                API FertiRice menyediakan akses ke berbagai layanan rekomendasi pemupukan untuk tanaman padi. 
+                Sistem ini dibangun menggunakan paradigma <strong>Functional Programming</strong> dengan bahasa 
+                Go (Golang) dan menyediakan endpoint RESTful API yang mudah diintegrasikan. Dokumentasi ini 
+                dirancang untuk membantu developer dalam mengintegrasikan dan memanfaatkan API FertiRice 
+                dengan maksimal.
+            </p>
+
+            <h2>Tujuan Sistem</h2>
+            <ul>
+                <li>Memberikan rekomendasi pemupukan yang akurat berdasarkan kondisi tanah</li>
+                <li>Menghitung dosis pupuk optimal untuk setiap varietas padi</li>
+                <li>Membantu petani dalam budgeting dan planning pemupukan</li>
+                <li>Menyediakan analisis kondisi tanah secara real-time</li>
+                <li>Estimasi biaya pemupukan untuk berbagai ukuran lahan</li>
+            </ul>
+
+            <h2>Base URL</h2>
+            <div class="code-block">http://localhost:8080</div>
+
+            <h2>Format Response</h2>
+            <p>Semua endpoint menggunakan format response JSON yang konsisten:</p>
+            
+            <div class="response-block">
+                <div class="response-title">Response Sukses:</div>
+                <div class="code-block">{
+  "success": true,
+  "message": "Operation successful",
+  "data": { ... }
+}</div>
+            </div>
+
+            <div class="response-block">
+                <div class="response-title">Response Error:</div>
+                <div class="code-block">{
+  "success": false,
+  "error": "Error message description"
+}</div>
+            </div>
+
+            <h2>Varietas Padi yang Didukung</h2>
+            <div class="variety-card">
+                <h4>IR64</h4>
+                <p><strong>Kebutuhan:</strong> N: 120 kg/ha | P: 40 kg/ha | K: 60 kg/ha</p>
+                <p><strong>Durasi:</strong> 120 hari</p>
+            </div>
+            <div class="variety-card">
+                <h4>Ciherang</h4>
+                <p><strong>Kebutuhan:</strong> N: 130 kg/ha | P: 45 kg/ha | K: 65 kg/ha</p>
+                <p><strong>Durasi:</strong> 125 hari</p>
+            </div>
+            <div class="variety-card">
+                <h4>Inpari</h4>
+                <p><strong>Kebutuhan:</strong> N: 140 kg/ha | P: 50 kg/ha | K: 70 kg/ha</p>
+                <p><strong>Durasi:</strong> 115 hari</p>
+            </div>
+        </div>
+
+        <!-- 0. HEALTH CHECK -->
+        <div class="section">
+            <h1>0. API Health Check</h1>
+            <p>Endpoint ini digunakan untuk memeriksa status kesehatan API sebelum melakukan testing atau integrasi.</p>
+
+            <div class="api-block">
+                <div class="api-item">
+                    <strong>URL:</strong>
+                    <div class="api-url">http://localhost:8080/health</div>
+                </div>
+                <div class="api-item">
+                    <strong>Metode HTTP:</strong>
+                    <span class="api-method">GET</span>
+                </div>
+                <div class="api-item">
+                    <strong>Deskripsi:</strong> Mengembalikan status kesehatan API dan informasi service.
+                </div>
+            </div>
+
+            <h2>Parameter</h2>
+            <p>Tidak ada parameter yang diperlukan.</p>
+
+            <h2>Respons Sukses</h2>
+            <div class="code-block">{
+  "status": "healthy",
+  "service": "FertiRice API",
+  "version": "1.0"
+}</div>
+
+            <h2>Contoh Permintaan</h2>
+            <div class="code-block">curl -X GET http://localhost:8080/health</div>
+
+            <div class="info-box">
+                <strong>✅ Autentikasi:</strong> Endpoint ini tidak memerlukan autentikasi dan dapat diakses secara publik untuk monitoring.
+            </div>
+        </div>
+
+        <!-- 1. REGISTER -->
+        <div class="section">
+            <h1>1. API Register User</h1>
+            <p>Endpoint ini digunakan untuk mendaftarkan user baru ke dalam sistem FertiRice.</p>
+
+            <div class="api-block">
+                <div class="api-item">
+                    <strong>URL:</strong>
+                    <div class="api-url">http://localhost:8080/api/auth/register</div>
+                </div>
+                <div class="api-item">
+                    <strong>Metode HTTP:</strong>
+                    <span class="api-method post">POST</span>
+                </div>
+                <div class="api-item">
+                    <strong>Deskripsi:</strong> Mendaftarkan user baru dengan validasi fungsional. Password akan di-hash menggunakan bcrypt dengan cost 14.
+                </div>
+            </div>
+
+            <h2>Parameter</h2>
+            <div class="param-table">
+                <table>
+                    <tr>
+                        <th>Field</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Deskripsi</th>
+                    </tr>
+                    <tr>
+                        <td><code>username</code></td>
+                        <td>string</td>
+                        <td class="required">✓</td>
+                        <td>Nama pengguna (harus unik)</td>
+                    </tr>
+                    <tr>
+                        <td><code>email</code></td>
+                        <td>string</td>
+                        <td class="required">✓</td>
+                        <td>Email pengguna (harus unik, format valid)</td>
+                    </tr>
+                    <tr>
+                        <td><code>password</code></td>
+                        <td>string</td>
+                        <td class="required">✓</td>
+                        <td>Password minimal 6 karakter</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h2>Respons Sukses (201)</h2>
+            <div class="code-block">{
+  "success": true,
+  "message": "Registration successful",
+  "data": {
+    "id": "USR-20250115123456",
+    "username": "petani123",
+    "email": "petani@example.com",
+    "created_at": "2025-01-15T12:34:56Z",
+    "updated_at": "2025-01-15T12:34:56Z"
+  }
+}</div>
+
+            <h2>Respons Error - Duplicate Email (400)</h2>
+            <div class="code-block">{
+  "success": false,
+  "error": "email already registered"
+}</div>
+
+            <h2>Contoh Permintaan</h2>
+            <div class="code-block">curl -X POST http://localhost:8080/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "petani123",
+    "email": "petani@example.com",
+    "password": "password123"
+  }'</div>
+
+            <div class="notes">
+                <div class="notes-title">💡 Catatan Implementasi</div>
+                <ul>
+                    <li>Password akan di-hash menggunakan bcrypt dengan cost 14</li>
+                    <li>User ID di-generate otomatis dengan format USR-{timestamp}</li>
+                    <li>Email harus unik, sistem akan menolak email yang sudah terdaftar</li>
+                    <li>Response tidak mengembalikan password untuk keamanan</li>
+                    <li>Status code 201 untuk sukses, 400 untuk error validasi</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 2. LOGIN -->
+        <div class="section">
+            <h1>2. API Login User</h1>
+            <p>Endpoint ini digunakan untuk login ke sistem dan mendapatkan JWT token untuk akses endpoint yang dilindungi.</p>
+
+            <div class="api-block">
+                <div class="api-item">
+                    <strong>URL:</strong>
+                    <div class="api-url">http://localhost:8080/api/auth/login</div>
+                </div>
+                <div class="api-item">
+                    <strong>Metode HTTP:</strong>
+                    <span class="api-method post">POST</span>
+                </div>
+                <div class="api-item">
+                    <strong>Deskripsi:</strong> Login untuk mendapatkan JWT token yang valid selama 24 jam.
+                </div>
+            </div>
+
+            <h2>Parameter</h2>
+            <div class="param-table">
+                <table>
+                    <tr>
+                        <th>Field</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Deskripsi</th>
+                    </tr>
+                    <tr>
+                        <td><code>email</code></td>
+                        <td>string</td>
+                        <td class="required">✓</td>
+                        <td>Email pengguna terdaftar</td>
+                    </tr>
+                    <tr>
+                        <td><code>password</code></td>
+                        <td>string</td>
+                        <td class="required">✓</td>
+                        <td>Password pengguna</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h2>Respons Sukses (200)</h2>
+            <div class="code-block">{
+  "success": true,
+  "message": "User deleted successfully",
+  "data": {
+    "id": "USR-20250115123456"
+  }
+}</div>
+
+            <h2>Contoh Permintaan</h2>
+            <div class="code-block">curl -X DELETE http://localhost:8080/api/users/USR-20250115123456 \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."</div>
+
+            <div class="warning-box">
+                <strong>⚠️ Peringatan:</strong> Cascade delete - semua rekomendasi user juga akan terhapus. Tidak bisa di-undo, pastikan konfirmasi dari user sebelum menjalankan operasi ini.
+            </div>
+        </div>
+
+        <!-- 7. GET ALL FERTILIZERS -->
+        <div class="section">
+            <h1>7. API Get All Fertilizers</h1>
+            <p>Endpoint ini digunakan untuk mendapatkan daftar semua pupuk yang tersedia dalam sistem.</p>
+
+            <div class="api-block">
+                <div class="api-item">
+                    <strong>URL:</strong>
+                    <div class="api-url">http://localhost:8080/api/fertilizers</div>
+                </div>
+                <div class="api-item">
+                    <strong>Metode HTTP:</strong>
+                    <span class="api-method">GET</span>
+                </div>
+                <div class="api-item">
+                    <strong>Deskripsi:</strong> Mengembalikan daftar semua pupuk dengan kandungan nutrisi dan harga.
+                </div>
+            </div>
+
+            <h2>Parameter</h2>
+            <p>Memerlukan header Authorization dengan JWT token.</p>
+
+            <h2>Respons Sukses (200)</h2>
+            <div class="code-block">{
+  "success": true,
+  "message": "Fertilizers retrieved successfully",
+  "data": [
+    {
+      "id": "FERT-UREA",
+      "name": "Urea",
+      "type": "Nitrogen",
+      "n_content": 46.0,
+      "p_content": 0.0,
+      "k_content": 0.0,
+      "price_per_kg": 2500.0,
+      "description": "Pupuk nitrogen utama"
+    },
+    {
+      "id": "FERT-SP36",
+      "name": "SP-36",
+      "type": "Phosphorus",
+      "n_content": 0.0,
+      "p_content": 36.0,
+      "k_content": 0.0,
+      "price_per_kg": 3200.0,
+      "description": "Pupuk fosfor"
+    },
+    {
+      "id": "FERT-KCL",
+      "name": "KCl",
+      "type": "Potassium",
+      "n_content": 0.0,
+      "p_content": 0.0,
+      "k_content": 60.0,
+      "price_per_kg": 4500.0,
+      "description": "Pupuk kalium"
+    },
+    {
+      "id": "FERT-NPK",
+      "name": "NPK Phonska",
+      "type": "NPK",
+      "n_content": 15.0,
+      "p_content": 15.0,
+      "k_content": 15.0,
+      "price_per_kg": 3800.0,
+      "description": "Pupuk majemuk lengkap"
+    }
+  ]
+}</div>
+
+            <h2>Contoh Permintaan</h2>
+            <div class="code-block">curl -X GET http://localhost:8080/api/fertilizers \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."</div>
+
+            <div class="notes">
+                <div class="notes-title">💡 Catatan Implementasi</div>
+                <ul>
+                    <li>Data pupuk di-seed saat migrasi database</li>
+                    <li>Content dalam persen (%), price dalam IDR per kg</li>
+                    <li>Data di-sort berdasarkan nama pupuk (ORDER BY name)</li>
+                    <li>Harga: Urea 2500/kg, SP-36 3200/kg, KCl 4500/kg, NPK 3800/kg</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 8. GET FERTILIZER BY ID -->
+        <div class="section">
+            <h1>8. API Get Fertilizer by ID</h1>
+            <p>Endpoint ini digunakan untuk mendapatkan detail pupuk spesifik berdasarkan ID.</p>
+
+            <div class="api-block">
+                <div class="api-item">
+                    <strong>URL:</strong>
+                    <div class="api-url">http://localhost:8080/api/fertilizers/:id</div>
+                </div>
+                <div class="api-item">
+                    <strong>Metode HTTP:</strong>
+                    <span class="api-method">GET</span>
+                </div>
+                <div class="api-item">
+                    <strong>Deskripsi:</strong> Mengembalikan detail pupuk tertentu.
+                </div>
+            </div>
+
+            <h2>Parameter</h2>
+            <div class="param-table">
+                <table>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Type</th>
+                        <th>Location</th>
+                        <th>Deskripsi</th>
+                    </tr>
+                    <tr>
+                        <td><code>id</code></td>
+                        <td>string</td>
+                        <td>Path</td>
+                        <td>Fertilizer ID (contoh: FERT-UREA)</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h2>Respons Sukses (200)</h2>
+            <div class="code-block">{
+  "success": true,
+  "message": "Fertilizer found",
+  "data": {
+    "id": "FERT-UREA",
+    "name": "Urea",
+    "type": "Nitrogen",
+    "n_content": 46.0,
+    "p_content": 0.0,
+    "k_content": 0.0,
+    "price_per_kg": 2500.0,
+    "description": "Pupuk nitrogen utama",
+    "created_at": "2025-01-15T10:00:00Z",
+    "updated_at": "2025-01-15T10:00:00Z"
+  }
+}</div>
+
+            <h2>Respons Error - Not Found (404)</h2>
+            <div class="code-block">{
+  "success": false,
+  "error": "Fertilizer not found"
+}</div>
+
+            <h2>Contoh Permintaan</h2>
+            <div class="code-block">curl -X GET http://localhost:8080/api/fertilizers/FERT-UREA \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."</div>
+        </div>
+
+        <!-- 9. CREATE RECOMMENDATION -->
+        <div class="section">
+            <h1>9. API Create Recommendation</h1>
+            <p>Endpoint ini digunakan untuk membuat rekomendasi pemupukan berdasarkan data tanah dan varietas padi. Menggunakan concurrent calculation untuk performa optimal.</p>
+
+            <div class="api-block">
+                <div class="api-item">
+                    <strong>URL:</strong>
+                    <div class="api-url">http://localhost:8080/api/recommendations</div>
+                </div>
+                <div class="api-item">
+                    <strong>Metode HTTP:</strong>
+                    <span class="api-method post">POST</span>
+                </div>
+                <div class="api-item">
+                    <strong>Deskripsi:</strong> Membuat rekomendasi pemupukan lengkap dengan dosis, jadwal aplikasi, dan estimasi biaya.
+                </div>
+            </div>
+
+            <h2>Parameter</h2>
+            <div class="param-table">
+                <table>
+                    <tr>
+                        <th>Field</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Deskripsi</th>
+                    </tr>
+                    <tr>
+                        <td><code>soil_data.ph</code></td>
+                        <td>float</td>
+                        <td class="required">✓</td>
+                        <td>pH tanah (4.0-8.0)</td>
+                    </tr>
+                    <tr>
+                        <td><code>soil_data.nitrogen</code></td>
+                        <td>float</td>
+                        <td class="required">✓</td>
+                        <td>Kandungan N (%) (0.01-1.0)</td>
+                    </tr>
+                    <tr>
+                        <td><code>soil_data.phosphorus</code></td>
+                        <td>float</td>
+                        <td class="required">✓</td>
+                        <td>Kandungan P (ppm) (1-100)</td>
+                    </tr>
+                    <tr>
+                        <td><code>soil_data.potassium</code></td>
+                        <td>float</td>
+                        <td class="required">✓</td>
+                        <td>Kandungan K (me/100g) (0.1-1.0)</td>
+                    </tr>
+                    <tr>
+                        <td><code>soil_data.c_organik</code></td>
+                        <td>float</td>
+                        <td class="required">✓</td>
+                        <td>C-Organik (%) (0.5-10.0)</td>
+                    </tr>
+                    <tr>
+                        <td><code>soil_data.temperature</code></td>
+                        <td>float</td>
+                        <td class="required">✓</td>
+                        <td>Suhu tanah (°C) (20-35)</td>
+                    </tr>
+                    <tr>
+                        <td><code>soil_data.humidity</code></td>
+                        <td>float</td>
+                        <td class="required">✓</td>
+                        <td>Kelembaban (%) (40-100)</td>
+                    </tr>
+                    <tr>
+                        <td><code>variety_name</code></td>
+                        <td>string</td>
+                        <td class="required">✓</td>
+                        <td>IR64, Ciherang, atau Inpari</td>
+                    </tr>
+                    <tr>
+                        <td><code>land_area</code></td>
+                        <td>float</td>
+                        <td class="required">✓</td>
+                        <td>Luas lahan (hektar) (>0)</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h2>Respons Sukses (201)</h2>
+            <div class="code-block">{
+  "success": true,
+  "message": "Rekomendasi berhasil dibuat",
+  "data": {
+    "id": "REC-20250115143000",
+    "user_id": "USR-20250115123456",
+    "variety_name": "IR64",
+    "land_area": 1.5,
+    "fertilizers": [
+      {
+        "fertilizer_name": "Urea",
+        "dose_per_ha": 260.87,
+        "total_dose": 391.30,
+        "cost": 978250.0
+      },
+      {
+        "fertilizer_name": "SP-36",
+        "dose_per_ha": 121.96,
+        "total_dose": 182.94,
+        "cost": 585408.0
+      },
+      {
+        "fertilizer_name": "KCl",
+        "dose_per_ha": 49.50,
+        "total_dose": 74.25,
+        "cost": 334125.0
+      }
+    ],
+    "application_schedule": [
+      {
+        "phase": "Vegetatif Awal",
+        "days_after": 7,
+        "n_percent": 0.40,
+        "p_percent": 1.0,
+        "k_percent": 0.50,
+        "description": "Pemberian awal"
+      },
+      {
+        "phase": "Vegetatif Akhir",
+        "days_after": 30,
+        "n_percent": 0.30,
+        "p_percent": 0.0,
+        "k_percent": 0.30,
+        "description": "Pembentukan anakan"
+      },
+      {
+        "phase": "Generatif",
+        "days_after": 60,
+        "n_percent": 0.30,
+        "p_percent": 0.0,
+        "k_percent": 0.20,
+        "description": "Pembungaan dan pengisian bulir"
+      }
+    ],
+    "total_cost": 1897783.0,
+    "soil_analysis": "pH: Netral, N: Rendah, P: Sedang, K: Sedang"
+  }
+}</div>
+
+            <h2>Respons Error - Invalid Variety (400)</h2>
+            <div class="code-block">{
+  "success": false,
+  "error": "variety not found"
+}</div>
+
+            <h2>Contoh Permintaan</h2>
+            <div class="code-block">curl -X POST http://localhost:8080/api/recommendations \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "soil_data": {
+      "ph": 6.5,
+      "nitrogen": 0.15,
+      "phosphorus": 12.0,
+      "potassium": 0.35,
+      "c_organik": 2.5,
+      "temperature": 28.0,
+      "humidity": 70.0
+    },
+    "variety_name": "IR64",
+    "land_area": 1.5
+  }'</div>
+
+            <div class="notes">
+                <div class="notes-title">💡 Catatan Implementasi</div>
+                <ul>
+                    <li>Menggunakan goroutine untuk concurrent calculation N, P, K</li>
+                    <li>Formula dosis: (target - soil_content) * land_area / fertilizer_content</li>
+                    <li>Total cost = sum of all fertilizer costs</li>
+                    <li>Recommendation ID format: REC-{timestamp}</li>
+                    <li>Data disimpan dengan transaction untuk konsistensi</li>
+                    <li>Jadwal aplikasi disesuaikan dengan growth_duration varietas</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 10. GET RECOMMENDATION BY ID -->
+        <div class="section">
+            <h1>10. API Get Recommendation by ID</h1>
+            <p>Endpoint ini digunakan untuk mengambil detail rekomendasi berdasarkan ID.</p>
+
+            <div class="api-block">
+                <div class="api-item">
+                    <strong>URL:</strong>
+                    <div class="api-url">http://localhost:8080/api/recommendations/:id</div>
+                </div>
+                <div class="api-item">
+                    <strong>Metode HTTP:</strong>
+                    <span class="api-method">GET</span>
+                </div>
+                <div class="api-item">
+                    <strong>Deskripsi:</strong> Mengembalikan detail lengkap rekomendasi termasuk fertilizers dan schedules.
+                </div>
+            </div>
+
+            <h2>Parameter</h2>
+            <p>Memerlukan path parameter <code>id</code> (Recommendation ID) dan header Authorization.</p>
+
+            <h2>Respons Sukses (200)</h2>
+            <div class="code-block">{
+  "success": true,
+  "message": "Data rekomendasi ditemukan",
+  "data": {
+    "id": "REC-20250115143000",
+    "variety_name": "IR64",
+    "land_area": 1.5,
+    "fertilizers": [...],
+    "application_schedule": [...],
+    "total_cost": 1897783.0
+  }
+}</div>
+
+            <h2>Contoh Permintaan</h2>
+            <div class="code-block">curl -X GET http://localhost:8080/api/recommendations/REC-20250115143000 \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."</div>
+        </div>
+
+        <!-- 11. GET USER HISTORY -->
+        <div class="section">
+            <h1>11. API Get User Recommendation History</h1>
+            <p>Endpoint ini digunakan untuk mengambil semua riwayat rekomendasi user, diurutkan dari yang terbaru.</p>
+
+            <div class="api-block">
+                <div class="api-item">
+                    <strong>URL:</strong>
+                    <div class="api-url">http://localhost:8080/api/recommendations/user/:userId</div>
+                </div>
+                <div class="api-item">
+                    <strong>Metode HTTP:</strong>
+                    <span class="api-method">GET</span>
+                </div>
+                <div class="api-item">
+                    <strong>Deskripsi:</strong> Mengembalikan history rekomendasi user dengan sorting terbaru.
+                </div>
+            </div>
+
+            <h2>Parameter</h2>
+            <p>Memerlukan path parameter <code>userId</code> dan header Authorization.</p>
+
+            <h2>Respons Sukses (200)</h2>
+            <div class="code-block">{
+  "success": true,
+  "message": "Riwayat rekomendasi berhasil diambil",
+  "data": [
+    {
+      "id": "REC-20250115143000",
+      "variety_name": "IR64",
+      "land_area": 1.5,
+      "total_cost": 1897783.0,
+      "created_at": "2025-01-15T14:30:00Z"
+    },
+    {
+      "id": "REC-20250114120000",
+      "variety_name": "Ciherang",
+      "land_area": 2.0,
+      "total_cost": 2500000.0,
+      "created_at": "2025-01-14T12:00:00Z"
+    }
+  ]
+}</div>
+
+            <h2>Contoh Permintaan</h2>
+            <div class="code-block">curl -X GET http://localhost:8080/api/recommendations/user/USR-20250115123456 \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."</div>
+
+            <div class="info-box">
+                <strong>✅ Fitur:</strong> ORDER BY created_at DESC untuk sorting terbaru. User hanya bisa melihat rekomendasi mereka sendiri. Cocok untuk menampilkan history di dashboard.
+            </div>
+        </div>
+
+        <!-- 12. SOIL ANALYSIS -->
+        <div class="section">
+            <h1>12. API Soil Analysis</h1>
+            <p>Endpoint ini digunakan untuk menganalisis kondisi tanah dan memberikan rekomendasi perbaikan jika diperlukan.</p>
+
+            <div class="api-block">
+                <div class="api-item">
+                    <strong>URL:</strong>
+                    <div class="api-url">http://localhost:8080/api/soil/analyze</div>
+                </div>
+                <div class="api-item">
+                    <strong>Metode HTTP:</strong>
+                    <span class="api-method post">POST</span>
+                </div>
+                <div class="api-item">
+                    <strong>Deskripsi:</strong> Menganalisis kondisi tanah menggunakan pure function dan memberikan rekomendasi.
+                </div>
+            </div>
+
+            <h2>Parameter</h2>
+            <div class="param-table">
+                <table>
+                    <tr>
+                        <th>Field</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Deskripsi</th>
+                    </tr>
+                    <tr>
+                        <td><code>ph</code></td>
+                        <td>float</td>
+                        <td class="required">✓</td>
+                        <td>pH tanah (4.0-8.0)</td>
+                    </tr>
+                    <tr>
+                        <td><code>nitrogen</code></td>
+                        <td>float</td>
+                        <td class="required">✓</td>
+                        <td>Kandungan N dalam %</td>
+                    </tr>
+                    <tr>
+                        <td><code>phosphorus</code></td>
+                        <td>float</td>
+                        <td class="required">✓</td>
+                        <td>Kandungan P dalam ppm</td>
+                    </tr>
+                    <tr>
+                        <td><code>potassium</code></td>
+                        <td>float</td>
+                        <td class="required">✓</td>
+                        <td>Kandungan K dalam me/100g</td>
+                    </tr>
+                    <tr>
+                        <td><code>c_organik</code></td>
+                        <td>float</td>
+                        <td class="required">✓</td>
+                        <td>C-Organik dalam %</td>
+                    </tr>
+                    <tr>
+                        <td><code>temperature</code></td>
+                        <td>float</td>
+                        <td class="required">✓</td>
+                        <td>Suhu tanah dalam °C</td>
+                    </tr>
+                    <tr>
+                        <td><code>humidity</code></td>
+                        <td>float</td>
+                        <td class="required">✓</td>
+                        <td>Kelembaban dalam %</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h2>Respons Sukses - Good Condition (200)</h2>
+            <div class="code-block">{
+  "success": true,
+  "message": "Analisis tanah berhasil",
+  "data": {
+    "soil_data": {
+      "ph": 6.5,
+      "nitrogen": 0.30,
+      "phosphorus": 20.0,
+      "potassium": 0.50,
+      "c_organik": 3.0,
+      "temperature": 28.0,
+      "humidity": 75.0
+    },
+    "analysis": "pH: Netral, N: Sedang, P: Sedang, K: Sedang",
+    "recommendations": [
+      "Kondisi tanah baik untuk penanaman padi"
+    ]
+  }
+}</div>
+
+            <h2>Respons Sukses - Poor Condition (200)</h2>
+            <div class="code-block">{
+  "success": true,
+  "message": "Analisis tanah berhasil",
+  "data": {
+    "soil_data": {...},
+    "analysis": "pH: Asam, N: Rendah, P: Rendah, K: Rendah",
+    "recommendations": [
+      "pH tanah rendah, pertimbangkan pemberian kapur",
+      "Kadar nitrogen rendah, tingkatkan dosis Urea",
+      "Kadar fosfor rendah, tambahkan pupuk SP-36",
+      "Kadar kalium rendah, gunakan pupuk KCl"
+    ]
+  }
+}</div>
+
+            <h2>Contoh Permintaan</h2>
+            <div class="code-block">curl -X POST http://localhost:8080/api/soil/analyze \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "ph": 5.2,
+    "nitrogen": 0.08,
+    "phosphorus": 5.0,
+    "potassium": 0.18,
+    "c_organik": 0.8,
+    "temperature": 27.0,
+    "humidity": 68.0
+  }'</div>
+
+            <div class="notes">
+                <div class="notes-title">💡 Catatan Implementasi</div>
+                <ul>
+                    <li>Threshold pH: <6.0=Asam, 6.0-7.0=Netral, >7.0=Basa</li>
+                    <li>Threshold N: <0.20=Rendah, 0.20-0.50=Sedang, >0.50=Tinggi</li>
+                    <li>Threshold P: <10=Rendah, 10-25=Sedang, >25=Tinggi</li>
+                    <li>Threshold K: <0.30=Rendah, 0.30-0.60=Sedang, >0.60=Tinggi</li>
+                    <li>Menggunakan pure function analyzePH dan analyzeNutrient</li>
+                    <li>Tidak menyimpan ke database, hanya analisis real-time</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 13. COST ESTIMATION -->
+        <div class="section">
+            <h1>13. API Cost Estimation</h1>
+            <p>Endpoint ini digunakan untuk menghitung estimasi biaya pemupukan tanpa menyimpan rekomendasi. Cocok untuk planning dan budgeting.</p>
+
+            <div class="api-block">
+                <div class="api-item">
+                    <strong>URL:</strong>
+                    <div class="api-url">http://localhost:8080/api/cost/estimate</div>
+                </div>
+                <div class="api-item">
+                    <strong>Metode HTTP:</strong>
+                    <span class="api-method post">POST</span>
+                </div>
+                <div class="api-item">
+                    <strong>Deskripsi:</strong> Menghitung estimasi biaya pemupukan untuk berbagai ukuran lahan.
+                </div>
+            </div>
+
+            <h2>Parameter</h2>
+            <p>Parameter sama dengan Create Recommendation (soil_data, variety_name, land_area).</p>
+
+            <h2>Respons Sukses - Small Farm 0.5ha (200)</h2>
+            <div class="code-block">{
+  "success": true,
+  "message": "Estimasi biaya berhasil dihitung",
+  "data": {
+    "land_area": 0.5,
+    "fertilizers": [
+      {
+        "fertilizer_name": "Urea",
+        "dose_per_ha": 260.87,
+        "total_dose": 130.43,
+        "cost": 326075.0
+      },
+      {
+        "fertilizer_name": "SP-36",
+        "dose_per_ha": 121.96,
+        "total_dose": 60.98,
+        "cost": 195136.0
+      },
+      {
+        "fertilizer_name": "KCl",
+        "dose_per_ha": 49.50,
+        "total_dose": 24.75,
+        "cost": 111375.0
+      }
+    ],
+    "total_cost": 632586.0,
+    "cost_per_ha": 1265172.0
+  }
+}</div>
+
+            <h2>Respons Sukses - Large Farm 5ha (200)</h2>
+            <div class="code-block">{
+  "success": true,
+  "message": "Estimasi biaya berhasil dihitung",
+  "data": {
+    "land_area": 5.0,
+    "total_cost": 6325860.0,
+    "cost_per_ha": 1265172.0
+  }
+}</div>
+
+            <h2>Contoh Permintaan</h2>
+            <div class="code-block">curl -X POST http://localhost:8080/api/cost/estimate \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "soil_data": {
+      "ph": 6.5,
+      "nitrogen": 0.15,
+      "phosphorus": 12.0,
+      "potassium": 0.35,
+      "c_organik": 2.0,
+      "temperature": 28.0,
+      "humidity": 75.0
+    },
+    "variety_name": "IR64",
+    "land_area": 0.5
+  }'</div>
+
+            <div class="notes">
+                <div class="notes-title">💡 Catatan Implementasi</div>
+                <ul>
+                    <li>Menggunakan concurrent calculation seperti create recommendation</li>
+                    <li>TIDAK menyimpan ke database</li>
+                    <li>Menggunakan functional reduce untuk menghitung total_cost</li>
+                    <li>cost_per_ha = total_cost / land_area</li>
+                    <li>Berguna untuk simulasi dan perbandingan biaya</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- INFORMASI TAMBAHAN -->
+        <div class="section">
+            <h1>Informasi Tambahan</h1>
+
+            <h2>Autentikasi</h2>
+            <ul>
+                <li>Endpoint yang <strong>tidak memerlukan</strong> autentikasi: <code>/health</code>, <code>/api/auth/register</code>, <code>/api/auth/login</code></li>
+                <li>Semua endpoint lainnya memerlukan JWT token di header Authorization</li>
+                <li>Format header: <code>Authorization: Bearer {block">{
+  "success": true,
+  "message": "Login successful",
+  "data": {
+    "user": {
+      "id": "USR-20250115123456",
+      "username": "petani123",
+      "email": "petani@example.com",
+      "created_at": "2025-01-15T12:34:56Z"
+    },
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  }
+}</div>
+
+            <h2>Respons Error - Wrong Password (401)</h2>
+            <div class="code-block">{
+  "success": false,
+  "error": "invalid credentials"
+}</div>
+
+            <h2>Contoh Permintaan</h2>
+            <div class="code-block">curl -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "petani@example.com",
+    "password": "password123"
+  }'</div>
+
+            <div class="notes">
+                <div class="notes-title">💡 Catatan Implementasi</div>
+                <ul>
+                    <li>Token JWT valid selama 24 jam</li>
+                    <li>Gunakan token di header: <code>Authorization: Bearer {token}</code></li>
+                    <li>Password di-verify menggunakan bcrypt.CompareHashAndPassword</li>
+                    <li>Returns 401 jika email/password salah</li>
+                    <li>Token mengandung user claims (id, email) untuk authorization</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 3. GET USER PROFILE -->
+        <div class="section">
+            <h1>3. API Get User Profile</h1>
+            <p>Endpoint ini digunakan untuk mendapatkan data profil user berdasarkan ID. User hanya bisa mengakses profil mereka sendiri.</p>
+
+            <div class="api-block">
+                <div class="api-item">
+                    <strong>URL:</strong>
+                    <div class="api-url">http://localhost:8080/api/users/:id</div>
+                </div>
+                <div class="api-item">
+                    <strong>Metode HTTP:</strong>
+                    <span class="api-method">GET</span>
+                </div>
+                <div class="api-item">
+                    <strong>Deskripsi:</strong> Mengambil data profil user. Memerlukan JWT token untuk authentication.
+                </div>
+            </div>
+
+            <h2>Parameter</h2>
+            <div class="param-table">
+                <table>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Type</th>
+                        <th>Location</th>
+                        <th>Deskripsi</th>
+                    </tr>
+                    <tr>
+                        <td><code>id</code></td>
+                        <td>string</td>
+                        <td>Path</td>
+                        <td>User ID (dari token JWT)</td>
+                    </tr>
+                    <tr>
+                        <td><code>Authorization</code></td>
+                        <td>string</td>
+                        <td>Header</td>
+                        <td>Bearer {jwt_token}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h2>Respons Sukses (200)</h2>
+            <div class="code-block">{
+  "success": true,
+  "message": "User found",
+  "data": {
+    "id": "USR-20250115123456",
+    "username": "petani123",
+    "email": "petani@example.com",
+    "created_at": "2025-01-15T12:34:56Z",
+    "updated_at": "2025-01-15T12:34:56Z"
+  }
+}</div>
+
+            <h2>Respons Error - Unauthorized (401)</h2>
+            <div class="code-block">{
+  "success": false,
+  "error": "unauthorized"
+}</div>
+
+            <h2>Contoh Permintaan</h2>
+            <div class="code-block">curl -X GET http://localhost:8080/api/users/USR-20250115123456 \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."</div>
+
+            <div class="warning-box">
+                <strong>⚠️ Autentikasi:</strong> Endpoint ini memerlukan JWT token yang valid. User hanya dapat mengakses data profil mereka sendiri. Jika mencoba mengakses profil user lain, akan mengembalikan error 403 Forbidden.
+            </div>
+        </div>
+
+        <!-- 4. UPDATE USER -->
+        <div class="section">
+            <h1>4. API Update User</h1>
+            <p>Endpoint ini digunakan untuk mengupdate data user (username dan email). User hanya bisa mengupdate data mereka sendiri.</p>
+
+            <div class="api-block">
+                <div class="api-item">
+                    <strong>URL:</strong>
+                    <div class="api-url">http://localhost:8080/api/users/:id</div>
+                </div>
+                <div class="api-item">
+                    <strong>Metode HTTP:</strong>
+                    <span class="api-method put">PUT</span>
+                </div>
+                <div class="api-item">
+                    <strong>Deskripsi:</strong> Update data user dengan functional pattern applyUpdates untuk selective update.
+                </div>
+            </div>
+
+            <h2>Parameter</h2>
+            <div class="param-table">
+                <table>
+                    <tr>
+                        <th>Field</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Deskripsi</th>
+                    </tr>
+                    <tr>
+                        <td><code>username</code></td>
+                        <td>string</td>
+                        <td>✗</td>
+                        <td>Username baru</td>
+                    </tr>
+                    <tr>
+                        <td><code>email</code></td>
+                        <td>string</td>
+                        <td>✗</td>
+                        <td>Email baru</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h2>Respons Sukses (200)</h2>
+            <div class="code-block">{
+  "success": true,
+  "message": "User updated successfully",
+  "data": {
+    "id": "USR-20250115123456",
+    "username": "petani_updated",
+    "email": "petani_new@example.com",
+    "updated_at": "2025-01-15T14:30:00Z"
+  }
+}</div>
+
+            <h2>Contoh Permintaan</h2>
+            <div class="code-block">curl -X PUT http://localhost:8080/api/users/USR-20250115123456 \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "petani_updated",
+    "email": "petani_new@example.com"
+  }'</div>
+
+            <div class="notes">
+                <div class="notes-title">💡 Catatan Implementasi</div>
+                <ul>
+                    <li>Hanya field yang dikirim yang akan di-update (partial update)</li>
+                    <li>updated_at akan di-update otomatis</li>
+                    <li>Password tidak bisa di-update melalui endpoint ini</li>
+                    <li>Memerlukan JWT token dengan user ID yang sama</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 5. GET USER PROFILE FULL -->
+        <div class="section">
+            <h1>5. API Get User Profile (Full)</h1>
+            <p>Endpoint ini digunakan untuk mendapatkan profil lengkap user beserta statistik rekomendasi.</p>
+
+            <div class="api-block">
+                <div class="api-item">
+                    <strong>URL:</strong>
+                    <div class="api-url">http://localhost:8080/api/users/:id/profile</div>
+                </div>
+                <div class="api-item">
+                    <strong>Metode HTTP:</strong>
+                    <span class="api-method">GET</span>
+                </div>
+                <div class="api-item">
+                    <strong>Deskripsi:</strong> Mengambil profil user lengkap dengan statistik agregat dari semua rekomendasi.
+                </div>
+            </div>
+
+            <h2>Parameter</h2>
+            <p>Memerlukan path parameter <code>id</code> (User ID) dan header <code>Authorization</code> dengan JWT token.</p>
+
+            <h2>Respons Sukses (200)</h2>
+            <div class="code-block">{
+  "success": true,
+  "message": "Profile retrieved successfully",
+  "data": {
+    "user": {
+      "id": "USR-20250115123456",
+      "username": "petani123",
+      "email": "petani@example.com"
+    },
+    "stats": {
+      "total_recommendations": 5,
+      "total_land_area": 7.5,
+      "total_cost": 3750000
+    }
+  }
+}</div>
+
+            <h2>Contoh Permintaan</h2>
+            <div class="code-block">curl -X GET http://localhost:8080/api/users/USR-20250115123456/profile \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."</div>
+
+            <div class="info-box">
+                <strong>✅ Fitur:</strong> Stats di-hitung secara functional menggunakan reduce pattern. Cocok untuk menampilkan di dashboard user dengan ringkasan aktivitas pemupukan.
+            </div>
+        </div>
+
+        <!-- 6. DELETE USER -->
+        <div class="section">
+            <h1>6. API Delete User</h1>
+            <p>Endpoint ini digunakan untuk menghapus akun user. User hanya bisa menghapus akun mereka sendiri.</p>
+
+            <div class="api-block">
+                <div class="api-item">
+                    <strong>URL:</strong>
+                    <div class="api-url">http://localhost:8080/api/users/:id</div>
+                </div>
+                <div class="api-item">
+                    <strong>Metode HTTP:</strong>
+                    <span class="api-method delete">DELETE</span>
+                </div>
+                <div class="api-item">
+                    <strong>Deskripsi:</strong> Menghapus akun user beserta semua rekomendasi terkait (cascade delete).
+                </div>
+            </div>
+
+            <h2>Parameter</h2>
+            <p>Memerlukan path parameter <code>id</code> (User ID) dan header <code>Authorization</code> dengan JWT token.</p>
+
+            <h2>Respons Sukses (200)</h2>
+            <div class="code-
